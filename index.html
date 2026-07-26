@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12151C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Circuit">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Circuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12151C;
+    --panel:#1B202B;
+    --panel-2:#232a38;
+    --bone:#F2EFE7;
+    --dim:#8b93a3;
+    --work:#FFB020;
+    --work-deep:#c97f00;
+    --rest:#5BA8C4;
+    --danger:#E5484D;
+    --ok:#63c78a;
+    --stripe:repeating-linear-gradient(-45deg,var(--bone) 0 10px,var(--ink) 10px 20px);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--ink);color:var(--bone);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    font-size:16px;line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  .disp{font-family:'Oswald','Inter',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+
+  .app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px 28px}
+
+  header{padding:18px 0 14px}
+  .slate{height:14px;background:var(--stripe);border-radius:4px;margin-bottom:12px}
+  h1{font-family:'Oswald';font-weight:700;font-size:30px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+  .tag{color:var(--dim);font-size:13px;margin-top:4px}
+
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.on{display:flex}
+  .card{background:var(--panel);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .lbl{font-family:'Oswald';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+  button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer}
+  .btn{
+    display:block;width:100%;padding:16px;border-radius:var(--radius);
+    font-family:'Oswald';font-size:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--work);color:var(--ink);
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:var(--panel-2);color:var(--bone)}
+  .btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+
+  .modes{display:grid;gap:8px}
+  .mode{
+    text-align:left;padding:13px 14px;border-radius:10px;background:var(--panel-2);
+    border:1.5px solid transparent;font-size:15px;font-weight:500;
+  }
+  .mode small{display:block;color:var(--dim);font-weight:400;font-size:12.5px;margin-top:2px}
+  .mode.sel{border-color:var(--work);background:#2a2415}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    padding:9px 13px;border-radius:999px;background:var(--panel-2);
+    font-size:13.5px;font-weight:500;border:1.5px solid transparent;color:var(--dim);
+  }
+  .chip.sel{border-color:var(--bone);color:var(--bone)}
+  .weekrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .step-btn{width:44px;height:44px;border-radius:10px;background:var(--panel-2);font-size:22px;font-weight:600}
+  #weekNum{font-family:'Oswald';font-size:30px;font-weight:600;min-width:44px;text-align:center}
+  .phase{font-size:13px;color:var(--work);margin-top:8px;font-weight:500}
+  .phase small{display:block;color:var(--dim);font-weight:400;margin-top:2px}
+
+  .zone-card{background:var(--panel);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+  .zone-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .zone-title{font-family:'Oswald';font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .zone-title span{color:var(--work);margin-right:8px}
+  .reroll{color:var(--dim);font-size:13px;padding:4px 8px;border-radius:8px;background:var(--panel-2)}
+  .ex{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #2b3240;font-size:15px}
+  .ex:first-of-type{border-top:none}
+  .ex .reps{color:var(--dim);font-size:13px;white-space:nowrap;padding-top:2px}
+
+  #workout{justify-content:space-between;text-align:center;padding-top:14px}
+  .prog{display:flex;gap:5px;margin:6px 0 4px}
+  .seg{flex:1;height:10px;border-radius:3px;background:var(--panel-2);overflow:hidden;position:relative}
+  .seg.done{background:var(--stripe)}
+  .seg.cur::after{content:'';position:absolute;inset:0;background:var(--work);transform-origin:left;transform:scaleX(var(--p,0))}
+  .seg.cur.resting::after{background:var(--rest)}
+  #status{font-family:'Oswald';font-weight:700;font-size:26px;letter-spacing:.25em;text-transform:uppercase;margin-top:14px}
+  #status.working{color:var(--work)}
+  #status.resting{color:var(--rest)}
+  #status.warm{color:var(--ok)}
+  #clock{
+    font-family:'Oswald';font-weight:700;font-size:min(34vw,150px);line-height:1;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:2px 0 6px;
+  }
+  #zoneName{font-family:'Oswald';font-size:19px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--bone)}
+  #zoneName span{color:var(--dim)}
+  .exlist{margin:14px 0;display:grid;gap:8px}
+  .exlist .ex-big{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:17px;font-weight:600;text-align:left}
+  .exlist .ex-big .exrow{display:flex;justify-content:space-between;gap:10px}
+  .exlist .ex-big .reps{color:var(--dim);font-weight:400;font-size:13.5px;white-space:nowrap;padding-top:3px}
+  .exlist .ex-big .cue{color:var(--dim);font-weight:400;font-size:13px;line-height:1.45;margin-top:6px}
+  #nextUp{color:var(--dim);font-size:13.5px;min-height:20px}
+  #nextUp b{color:var(--bone);font-weight:600}
+  .ctl{display:flex;gap:10px;margin-top:16px}
+  .ctl .btn{padding:14px}
+
+  .big-check{font-size:64px;margin:30px 0 10px;text-align:center}
+  .done-copy{text-align:center;color:var(--dim);margin-bottom:24px}
+  .done-copy b{color:var(--bone)}
+
+  .logrow{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+  .logrow .fam{font-size:15px;font-weight:600}
+  .logrow .stepper{gap:10px}
+  .logrow .step-btn{width:38px;height:38px;font-size:18px}
+  .logrow .val{font-family:'Oswald';font-size:20px;font-weight:600;min-width:64px;text-align:center}
+  .rpe-chips{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}
+  .rpe-chips .chip{min-width:44px;text-align:center}
+  .loghead{font-family:'Oswald';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:14px 0 8px;text-align:left}
+  .sound-toggle{position:fixed;top:14px;right:14px;font-size:20px;background:var(--panel);border-radius:10px;width:42px;height:42px;z-index:5}
+  .note{font-size:12.5px;color:var(--dim);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<button class="sound-toggle" id="soundBtn" aria-label="Toggle sound">🔊</button>
+<div class="app">
+
+  <!-- SETUP -->
+  <section class="screen on" id="setup">
+    <header>
+      <div class="slate"></div>
+      <h1>Fried Circuit</h1>
+      <div class="tag">v11 · blocks · run first / row last · smart cooldown · clean reps</div>
+    </header>
+
+    <div class="card">
+      <div class="lbl">Today's Session</div>
+      <div class="modes" id="modes"></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Equipment On Deck</div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Warmup &amp; Cooldown</div>
+      <div class="chips" id="warmChip"></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Go Light On (optional)</div>
+      <div class="chips" id="lightChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="weekrow">
+        <div>
+          <div class="lbl" style="margin-bottom:2px">Training Week</div>
+          <div class="phase" id="phaseTxt"></div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" id="wMinus">&minus;</button>
+          <div id="weekNum">1</div>
+          <button class="step-btn" id="wPlus">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" id="genBtn">Generate Workout</button>
+    <div class="note">Progress saves on this device once hosted on your site.</div>
+    <button class="btn ghost" id="exportBtn" style="margin-top:10px;font-size:14px;padding:12px">Export Training Log</button>
+  </section>
+
+  <!-- PREVIEW -->
+  <section class="screen" id="preview">
+    <header>
+      <div class="slate"></div>
+      <h1 style="font-size:22px" id="pvTitle">Today's Board</h1>
+      <div class="tag" id="pvSub"></div>
+    </header>
+    <div id="pvZones"></div>
+    <div class="note" style="margin-bottom:10px">This is your saved block for this mode — repeat it weekly and progress the loads. Swap tweaks it; New Block deals a fresh one.</div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn ghost" id="regenBtn">&#8635; New Block</button>
+      <button class="btn" id="startBtn">Start</button>
+    </div>
+    <button class="btn ghost" id="backBtn" style="margin-top:10px">&larr; Setup</button>
+  </section>
+
+  <!-- WORKOUT -->
+  <section class="screen" id="workout">
+    <div>
+      <div class="prog" id="progBar"></div>
+      <div id="status" class="working">Get Ready</div>
+      <div id="clock">0:10</div>
+      <div id="zoneName"></div>
+      <div class="exlist" id="exNow"></div>
+      <div id="nextUp"></div>
+    </div>
+    <div class="ctl">
+      <button class="btn ghost" id="pauseBtn">Pause</button>
+      <button class="btn ghost" id="skipBtn">Skip &rsaquo;</button>
+      <button class="btn danger" id="endBtn">End</button>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="screen" id="done">
+    <header>
+      <div class="slate"></div>
+      <h1>That's a wrap.</h1>
+    </header>
+    <div class="big-check">&#128293;</div>
+    <div class="done-copy" id="doneCopy"></div>
+    <div id="logUI"></div>
+    <button class="btn" id="logBtn">Save Session Log</button>
+    <button class="btn ghost" id="againBtn" style="margin-top:10px">Back to Setup</button>
+  </section>
+</div>
+
+<script>
+/* =====================================================
+   FRIED CIRCUIT v1 — built by Claude for Steven Fried
+   6 zones x 5:00 work / 1:00 rest = 35 min
+===================================================== */
+
+/* eq keys: kb, db, band, box, bw, roller, heavydb */
+const BANK = [
+{n:"KB Swings", p:"hinge", eq:["kb"], r:"15\u201320 reps", fav:2, i:"Stand with feet just outside shoulder width, bell a foot in front of you. Hinge at the hips with a flat back, hike the bell back high between your thighs, then snap the hips forward hard to stand tall \u2014 the bell floats to chest height on its own. Arms stay loose like ropes; all power comes from the hip snap, not the shoulders. Let it swing back down into the next hike, breathing out sharply on each snap."},
+  {n:"Single-Arm KB Swing", p:"hinge", eq:["kb"], r:"10/side", i:"Same setup as the two-hand swing but gripping with one hand, thumb pointed slightly back. Hike the bell between your legs, snap the hips to float it to chest height, keeping shoulders square to the front the whole time. The free arm can swing naturally for balance. Switch hands at the top or set the bell down to switch sides."},
+  {n:"KB Deadlift", p:"hinge", eq:["kb"], r:"10\u201312 slow", i:"Stand over the bell so it sits between the middle of your feet. Push your hips back, bend your knees, and grip the handle with both hands, chest proud and spine long. Drive through your heels and squeeze your glutes to stand fully upright. Lower it by pushing the hips back first, keeping the bell close to your body the entire way down."},
+  {n:"DB Romanian Deadlift", p:"hinge", eq:["db"], r:"10\u201312", i:"Hold dumbbells in front of your thighs, feet hip-width, knees softly bent. Push your hips straight back, letting the DBs slide down the front of your legs with a long flat spine, until you feel a solid stretch in the hamstrings. Do not round the back or bend the knees more. Squeeze the glutes to drive the hips forward and stand tall."},
+  {n:"Heavy DB RDL", p:"hinge", eq:["heavydb"], r:"8\u201310", i:"Identical pattern to the regular DB Romanian deadlift but with your heavy pre-staged dumbbells. Brace your core hard before each rep, push the hips back, keep the DBs sliding along your thighs with a proud chest, and stop when the hamstrings are fully loaded. Squeeze the glutes forcefully to stand. Fewer clean reps beats more sloppy ones."},
+  {n:"Banded Good Morning", p:"hinge", eq:["band"], r:"12\u201315", i:"Stand on the band and loop it behind your neck, across the tops of your shoulders. With soft knees and hands holding the band at your chest, hinge your hips straight back until your torso approaches parallel with the floor, spine long the whole way. Drive the hips forward against the band's resistance to stand tall, squeezing the glutes at the top."},
+  {n:"Goblet Squat", p:"squat", eq:["kb"], r:"10\u201312", fav:1, i:"Hold the bell by the horns tight against your chest, elbows pointing down. Set feet shoulder width, toes slightly out. Sit straight down between your heels \u2014 chest tall, knees tracking over toes \u2014 until your elbows approach the inside of your knees. Drive up through the whole foot, exhaling as you stand. Keep the bell glued to your chest throughout."},
+  {n:"Tempo Goblet Squat (3s down)", p:"squat", eq:["kb"], r:"8\u201310", i:"A goblet squat with a strict three-second descent. Hold the bell at your chest, brace, and count three full seconds down to the bottom \u2014 no collapsing or bouncing. Pause a beat, then drive up at normal speed. The slow lowering builds control and strength exactly where squats usually get lazy."},
+  {n:"KB Front-Rack Squat", p:"squat", eq:["kb"], r:"8\u201310", i:"Clean one bell into the rack position: handle diagonally across your palm, elbow tucked to your ribs, bell resting on the forearm. Squat straight down with a tall chest, actively resisting the pull to lean or twist toward the loaded side. Drive up through both feet evenly. The lopsided load makes your core work overtime \u2014 that is the point."},
+  {n:"Box Squat", p:"squat", eq:["box", "kb"], r:"10\u201312", i:"Stand a half step in front of the box, facing away. Push your hips back and sit down with control until you touch the box lightly \u2014 do not plop or fully relax. Pause one beat keeping everything tight, then drive up through the heels to stand. Use it to groove perfect depth and a vertical shin."},
+  {n:"Heavy Goblet Squat", p:"squat", eq:["heavydb"], r:"8\u201310", i:"Standard goblet squat form with your heavy pre-staged dumbbell held vertically against your chest. Take an extra breath and brace your whole midsection before each descent. Sit between the heels, chest tall, and drive up hard. If the weight pulls you forward, it is too heavy today."},
+  {n:"Box Step-Ups", p:"lunge", eq:["box"], r:"8/side", i:"Place your whole foot flat on the box. Drive through that heel to lift your body up until the leg is straight, bringing the other foot to the box \u2014 without pushing off the floor leg or bouncing. Step down with control, same leg leading. Complete all reps on one side before switching, keeping your torso tall throughout."},
+  {n:"Reverse Lunge", p:"lunge", eq:["kb", "db", "bw"], r:"8/side", i:"From standing, step one foot straight back and lower the back knee toward the floor until both knees hit roughly ninety degrees. Keep the front shin vertical, torso upright, and weight in the front heel. Push through the front foot to return to standing. Alternate legs or complete one side at a time; hold a bell at your chest to load it."},
+  {n:"Bulgarian Split Squat", p:"lunge", eq:["box", "db"], r:"6\u20138/side", i:"Stand a stride in front of the box and place the top of your rear foot on it behind you. Lower straight down until the front thigh nears parallel, torso leaning slightly forward, front heel heavy. Drive through the front foot to stand. Finish all reps on one leg before switching; hold DBs at your sides to load it."},
+  {n:"Push-Ups", p:"push", eq:["bw"], r:"10\u201315", i:"Hands under shoulders, body one rigid line from head to heels \u2014 squeeze the glutes and brace the belly before you move. Lower your chest to the floor with elbows tracking about forty-five degrees from your body, then press the floor away until arms are straight. If hips sag or pike, the rep does not count. Elevate hands on the box to scale easier."},
+  {n:"KB Floor Press", p:"push", eq:["kb"], r:"8\u201310/side", i:"Lie on your back, knees bent, holding the bell in one hand above your chest, wrist straight. Lower with control until the back of your upper arm touches the floor \u2014 pause a beat, no bouncing \u2014 then press back to lockout. The floor limits your range and keeps shoulders safe while loading the chest and triceps. Do all reps one side then switch."},
+  {n:"Half-Kneeling KB Press", p:"push", eq:["kb"], r:"6\u20138/side", fav:1, i:"Kneel on one knee, the other foot planted in front, rear glute squeezed hard. Rack the bell at your shoulder on the same side as the down knee, then press it straight overhead until your bicep is by your ear \u2014 without leaning sideways or arching your back. The narrow base exposes every cheat. Lower with control and repeat, then switch sides."},
+  {n:"Band Overhead Press", p:"push", eq:["band"], r:"12\u201315", i:"Stand on the middle of the band, feet hip-width, holding the handles at your shoulders. Brace your glutes and ribs, then press both hands straight overhead to full lockout, biceps by your ears. The band pulls hardest at the top, so finish each rep completely. Lower under control to shoulder height and go again."},
+  {n:"DB Push Press", p:"push", eq:["db"], r:"8\u201310", i:"Hold DBs at your shoulders, feet hip width. Dip by bending the knees a few inches \u2014 torso vertical \u2014 then drive the legs explosively and use that momentum to punch the DBs overhead to lockout. Lower them with control back to the shoulders before the next dip. The leg drive lets you handle more weight than a strict press."},
+  {n:"Pike Push-Ups", p:"push", eq:["bw"], r:"8\u201312", i:"From a push-up position, walk your feet in and lift your hips high so your body forms an upside-down V. Bend the elbows to lower the crown of your head toward the floor between your hands, then press back up until arms are straight. Keep the hips high the entire time \u2014 this shifts the load onto your shoulders like a vertical press."},
+  {n:"Band Chest Press", p:"push", eq:["band"], r:"12\u201315", i:"Wrap the band around your upper back and grip a handle in each hand at chest height. Stagger your stance for balance, then press both hands straight forward to full extension, like a standing bench press. Control the return without letting the band yank you. Squeeze the chest at full lockout each rep."},
+  {n:"Band Row", p:"pull", eq:["band"], r:"12\u201315", i:"Anchor the band at chest height (or loop it around a post) and step back until it is taut, arms extended. Pull the handles to your lower ribs, driving the elbows back and squeezing the shoulder blades together hard. Pause a beat at the chest, then return slowly \u2014 the slow return is half the exercise. Keep the torso still; no leaning back to cheat."},
+  {n:"Bent-Over KB Row", p:"pull", eq:["kb"], r:"10/side", fav:1, i:"Hinge at the hips to about forty-five degrees, flat back, one hand braced on your thigh or the box. Grip the bell with the free hand and pull it to your hip \u2014 elbow skimming your ribs, shoulder blade squeezing back. Lower it fully with control each rep. No twisting or heaving; the torso stays frozen. Complete one side, then switch."},
+  {n:"Renegade Row", p:"pull", eq:["db", "kb"], r:"6\u20138/side", i:"Set up in a strong plank with a hand on each bell or DB, feet a bit wider than usual. Row one weight to your hip while the entire rest of your body stays stone-still \u2014 no hip rotation, no sagging. Set it down quietly and row the other side. Slower is harder and better. It is a row and a plank having an argument; make the plank win."},
+  {n:"Band Pull-Apart", p:"pull", eq:["band"], r:"15\u201320", i:"Hold the band in both hands at shoulder height, arms straight in front of you, hands about shoulder width. Pull the band apart until it touches your chest, squeezing the shoulder blades together with straight arms the whole way. Return with control, resisting the snap-back. Posture medicine \u2014 do these often and your shoulders will thank you."},
+  {n:"Single-Arm DB Row", p:"pull", eq:["db"], r:"10\u201312/side", i:"Brace one hand on the box, feet staggered, back flat and parallel-ish to the floor. Let the DB hang straight down, then pull it to your hip in one clean line, elbow close to the body, squeezing the lat at the top. Lower it all the way with control. No torso rotation and no jerking. All reps one side, then switch."},
+  {n:"Heavy DB Row", p:"pull", eq:["heavydb"], r:"8\u201310/side", i:"Same strict single-arm row with your heavy pre-staged dumbbell. Brace harder, pull the weight to your hip without any body English, and lower it under full control. If you have to twist or heave to move it, drop one size \u2014 strict rows build the back; sloppy ones build bad habits."},
+  {n:"Band Face Pull", p:"pull", eq:["band"], r:"15\u201320", i:"Anchor the band at head height or higher. Grip with both hands, palms facing in, and pull toward your face \u2014 elbows flaring wide and high, hands finishing beside your ears like a double bicep pose. Squeeze the rear shoulders and upper back for a beat, then return slowly. The antidote to every pressing and desk-sitting hour of your life."},
+  {n:"Turkish Get-Up", p:"core", eq:["kb"], r:"2\u20133/side, slow", fav:2, i:"Lie on your back with the bell pressed straight up in one hand, eyes locked on it the entire time. Roll onto the opposite elbow, then the hand; sweep the free leg back under you into a kneeling lunge; then stand fully upright \u2014 bell overhead throughout. Reverse every step precisely back to lying down. Slow is the whole point: it is a moving plank, a press, and a lesson in patience in one rep."},
+  {n:"Ab Roller Rollout", p:"core", eq:["roller"], r:"8\u201312", i:"Kneel with the roller under your shoulders, hips tucked and belly braced. Roll forward slowly, extending your arms, going only as far as you can keep your lower back completely flat \u2014 no sagging. Pull yourself back by dragging with your abs and lats, exhaling hard. Range grows over weeks; a short perfect rollout beats a long saggy one."},
+  {n:"Plank Shoulder Taps", p:"core", eq:["bw"], r:"20 taps", i:"Set a push-up-position plank with feet slightly wider than usual. Lift one hand and tap the opposite shoulder, then switch, keeping your hips completely level \u2014 imagine a full glass of water on your lower back that must not spill. Slow, deliberate taps. If the hips rock side to side, widen the feet and slow down."},
+  {n:"Hollow Hold", p:"core", eq:["bw"], r:"20\u201330s", i:"Lie on your back and press your lower back firmly into the floor. Lift your shoulders and legs a few inches, arms extended past your head, body forming a shallow banana. The lower back must stay glued down \u2014 if it arches, bend the knees or raise the legs higher. Breathe shallow and steady; shake but don't break."},
+  {n:"Pallof Press", p:"core", eq:["band"], r:"10/side", i:"Anchor the band at chest height and stand side-on to it, holding the handle with both hands at your sternum. Press your hands straight out in front of you and hold \u2014 the band will try to twist you toward the anchor; refuse. Return to your chest with control. Complete the time or reps, then face the other way. Anti-rotation is core training's best-kept secret."},
+  {n:"Dead Bug", p:"core", eq:["bw"], r:"10/side", i:"Lie on your back, arms pointing at the ceiling, knees bent ninety degrees over your hips, lower back pressed flat. Slowly lower one arm overhead and the opposite leg toward the floor at the same time, exhaling all the way; stop before the lower back lifts. Return and switch sides. Slower and lower is the progression \u2014 never let the back arch."},
+  {n:"Side Plank", p:"core", eq:["bw"], r:"30s/side", i:"Lie on your side, elbow directly under your shoulder, feet stacked or staggered. Lift your hips until your body forms one straight line from head to heels, and hold \u2014 hips proudly high, no sagging. Keep breathing. Switch sides after the prescribed time. Add a top-leg lift if it gets easy."},
+  {n:"Bear Crawl", p:"carry", eq:["bw"], r:"30\u201340s", fav:2, i:"Start on hands and toes with knees bent and hovering one inch off the floor, back flat like a table. Crawl forward moving opposite hand and foot together, taking small quiet steps, hips staying low and level. Crawl backward the same way when you run out of room. It looks silly and trains everything \u2014 that trade is worth it."},
+  {n:"Crab Walk", p:"carry", eq:["bw"], r:"30s", i:"Sit, place your hands behind you and feet flat, then lift your hips so you are a table facing the ceiling. Walk forward or backward on hands and feet, keeping the hips lifted high the entire time. Small coordinated steps. It opens the shoulders and lights up the glutes and triceps at once."},
+  {n:"KB Swing Sprints", p:"cond", eq:["kb"], r:"20s hard / 10s off", fav:1, i:"Interval swings at maximum intent: swing hard for the work window, rest completely for the off window, and repeat until the zone ends. Every swing should crack like a whip from the hips. If form degrades, extend the rest \u2014 quality sprints only."},
+  {n:"Burpees", p:"cond", eq:["bw"], r:"steady pace", i:"From standing, squat and place your hands down, kick your feet back to a plank, lower your chest to the floor (optional), snap the feet back in, and stand or jump. Find a smooth, repeatable rhythm rather than sprinting and dying. Breathe every rep. Step the feet back instead of jumping to scale it down."},
+  {n:"Low Box Jumps", p:"cond", eq:["box"], r:"8\u201310 soft landings", i:"Stand a foot from the low box. Dip and swing your arms, jump onto the box, and land soft and quiet in a partial squat \u2014 like a cat, not a sack of bricks. Stand fully, then STEP down, never jump down. Reset each rep. Landing quality matters more than height, every single time."},
+  {n:"Fast Box Step-Ups", p:"cond", eq:["box"], r:"quick tempo", i:"Alternating step-ups at a brisk pace \u2014 like climbing stairs late for a train. Whole foot on the box, drive through the heel, stand tall at the top, quick step down, switch legs. Fast but never frantic; the foot placement stays perfect even as the pace climbs."},
+  {n:"Mountain Climbers", p:"cond", eq:["bw"], r:"30s", i:"From a plank with hands under shoulders, drive one knee toward your chest, then switch legs in a running rhythm. Hips stay level with your shoulders \u2014 no pike, no sag. Quick light feet, steady breath. Slow it down if the hips start bouncing."},
+  {n:"Skater Hops", p:"cond", eq:["bw"], r:"30s", i:"Bound sideways off one leg, landing on the other with the trailing leg sweeping behind you like a speed skater. Stick each landing for a full beat \u2014 bent knee, chest up \u2014 before bounding back. Distance and control over speed. Soft quiet landings protect the knees."},
+  {n:"Jump Squats", p:"cond", eq:["bw"], r:"10\u201312", i:"Squat to about parallel, then explode upward into a jump, arms driving. Land softly through the balls of the feet into the next squat, absorbing quietly with bent knees. Continuous but controlled rhythm. If the landings get loud or the knees cave, switch to regular squats."},
+  {n:"KB Clean & Press", p:"cond", eq:["kb"], r:"5/side", i:"Clean the bell to the rack position at your shoulder \u2014 soft catch, elbow tucked \u2014 then press it straight overhead to lockout. Lower to the rack, then drop it back through your legs into the next clean. One flowing sequence per rep. Complete the reps on one side, then switch. Half conditioning, half strength, all business."},
+  {n:"Hindu Push-Up", p:"push", eq:["bw"], r:"8\u201310", i:"Start in a downward-dog position, hips high. Swoop down and forward, brushing your chest low between your hands, then continue up into an upward-dog with arms straight and hips low. Reverse back to the start, or push straight back through. One continuous wave. It builds shoulders, spine mobility, and flow in a single old-school move."},
+  {n:"KB Halo", p:"core", eq:["kb"], r:"8/direction", i:"Hold the bell upside down by the horns at chest height. Circle it slowly around your head at collar height \u2014 close orbit, elbows bending as it passes behind \u2014 keeping your ribs down and torso dead-still. Complete the reps in one direction, then reverse. Everything moves except your spine; that stillness is the exercise."},
+  {n:"KB Windmill", p:"core", eq:["kb"], r:"4\u20135/side, slow", i:"Press the bell overhead in one hand and lock the elbow, eyes on the bell. Push your hip out toward the bell side, turn both feet slightly away from it, and hinge down along your inside leg, reaching your free hand toward the floor. Rise tall by driving the hip back under you, bell locked overhead throughout. Slow, precise, and unbeatable for shoulders and obliques."},
+  {n:"KB Push Press", p:"push", eq:["kb"], r:"6\u20138/side", i:"With the bell racked at your shoulder, dip a few inches by bending the knees \u2014 torso vertical \u2014 then drive the legs hard and use the momentum to punch the bell overhead to lockout. Absorb it back into the rack with soft knees. The leg drive lets you press a bigger bell than strict pressing allows."},
+  {n:"KB Gorilla Row", p:"pull", eq:["kb"], r:"8\u201310/side", i:"Set two bells between your feet and hinge deep \u2014 hips low, back flat, like a gorilla stance. Grip both handles; row one bell to your hip while pressing the other into the floor for balance. Lower it and row the other side. Stay low and flat the whole set. Brutal for the back and shockingly good for the core."},
+  {n:"Band High Pull", p:"pull", eq:["band"], r:"12\u201315", i:"Stand on the band, handles in front of your thighs. Pull both hands straight up your body's midline to collarbone height, elbows leading wide and high like a scarecrow. Pause, then lower with control. Keep the band path close to your torso. It hits the upper back and rear shoulders that pressing forgets."},
+  {n:"Lateral Bear Crawl", p:"carry", eq:["bw"], r:"30s", i:"Assume the bear position \u2014 hands and toes, knees hovering an inch up, back flat. Now crawl sideways: hand and opposite foot stepping laterally together, hips staying low and level. A few steps one way, then back. Keep the knees skimming the floor without touching. The sideways coordination doubles the core demand."},
+  {n:"Inchworm Walkout", p:"core", eq:["bw"], r:"6\u20138", i:"From standing, hinge and touch the floor, then walk your hands out until you reach a full plank \u2014 pause and squeeze \u2014 then walk the hands back to your feet and stand tall. Keep the legs as straight as your hamstrings allow for a rolling stretch, softening the knees if needed. Continuous, controlled, and a full-body reset in every rep."},
+  {n:"Band Lateral Monster Walk", p:"lunge", eq:["band"], r:"10 steps/side", i:"Loop the band around your legs just above the knees (or ankles for more fire). Sit into a quarter squat, chest up, and step sideways against the band \u2014 wide deliberate steps, knees pushed out, never letting them cave in. Go one direction, then return. Your glutes will file a complaint; overrule it."},
+  {n:"Alternating Floor Press", p:"push", eq:["kb"], r:"10/side", i:"Lie on your back, knees bent, a bell or DB in each hand pressed above your chest. Lower one arm until the upper arm touches the floor, press it back up, then lower the other \u2014 one side always holds lockout while the other works. Wrists straight, lower back quiet. The alternating hold doubles the core and shoulder-stability demand."},
+  {n:"Alternating Renegade Row", p:"pull", eq:["kb"], r:"5/side", i:"In a strong plank with a hand on each DB, feet wide, row one weight to your hip while everything else stays frozen \u2014 no hip twist, no sag. Lower it quietly, then row the other side. Alternate with patience; slow, still reps are the entire point."},
+  {n:"Bent Press", p:"push", eq:["kb"], r:"5/side", i:"An old-strongman lift: with the bell racked at one shoulder, hinge and rotate your torso down and away while the loaded arm extends overhead \u2014 you slide under the weight rather than press it. Keep eyes on the bell and move slowly through the whole path. Stand tall to finish. Use a light bell until the groove feels natural."},
+  {n:"Bodyweight Squat", p:"squat", eq:["bw"], r:"15", i:"Feet shoulder width, toes slightly out, arms reaching forward for balance. Sit down between your heels until thighs reach at least parallel, chest tall, heels planted. Drive up through the whole foot and squeeze the glutes at the top. Smooth tempo, full depth, every rep identical."},
+  {n:"Bodyweight Walking Lunge", p:"lunge", eq:["bw"], r:"10/side", i:"Step forward into a lunge, lowering the back knee toward the floor with the front shin vertical, then drive through the front heel and step the back leg through directly into the next lunge. Torso tall, hips square, steps long. If space is tight, lunge in place alternating legs instead."},
+  {n:"Clock Push-Up", p:"push", eq:["bw"], r:"8", i:"From a push-up position, do one rep, then walk your hands and feet a step sideways \u2014 rotating around an imaginary clock face \u2014 and do another. Keep the plank rigid during every step and every press. Work around one direction, then reverse. A push-up that sneaks in core and shoulder stability between reps."},
+  {n:"Cross-Body Crunch", p:"core", eq:["bw"], r:"15/side", i:"Lie on your back, hands lightly behind your head, knees bent. Curl up and rotate, driving one elbow toward the opposite knee as that knee lifts to meet it. Lower with control and alternate. Lead with the ribs, not the neck \u2014 the hands never pull the head."},
+  {n:"Crunch - Hands Overhead", p:"core", eq:["bw"], r:"15", i:"Lie on your back, knees bent, arms extended straight past your head. Keeping the arms by your ears, curl your ribs toward your hips a few inches and pause \u2014 the overhead arms lengthen the lever and make a small crunch honest. Lower slowly. The lower back stays on the floor throughout."},
+  {n:"Dumbbell One-Arm Upright Row", p:"pull", eq:["db"], r:"10/side", i:"Stand tall with a DB hanging in one hand. Pull it straight up your body's midline to chest height, elbow leading high and wide. Lower with control. Keep the wrist relaxed and stop at chest height \u2014 no shrugging or leaning. Complete one side, then switch."},
+  {n:"Dumbbell Rear Lunge", p:"lunge", eq:["db"], r:"10/side", i:"Hold DBs at your sides and step one foot straight back, lowering that knee toward the floor until both knees reach ninety degrees. Front shin vertical, torso tall, weight in the front heel. Push through the front foot to return. All reps one side or alternating \u2014 just keep the steps long and controlled."},
+  {n:"Dumbbell Side Bend", p:"core", eq:["db"], r:"12/side", i:"Stand tall with one DB at your side, opposite hand behind your head. Bend sideways toward the weight a few inches, then pull yourself back upright using the far-side obliques \u2014 that pull is the exercise. No leaning forward or back; move in one flat plane. Complete a side, then switch."},
+  {n:"Freehand Jump Squat", p:"cond", eq:["bw"], r:"30s", i:"Continuous bodyweight jump squats at a steady rhythm: squat to parallel, explode up, land soft through the balls of the feet directly into the next squat. Quiet landings, chest up, knees tracking over toes. If landings get loud, slow the pace \u2014 rhythm over height."},
+  {n:"Glute Kickback", p:"hinge", eq:["bw"], r:"12/side", i:"On hands and knees, spine neutral. Drive one heel back and up toward the ceiling, knee bent at ninety degrees, squeezing the glute hard at the top \u2014 without arching the lower back or rotating the hips. Lower with control. All reps one side, then switch. Small range, strict form, real glute work."},
+  {n:"Jackknife Sit-Up", p:"core", eq:["bw"], r:"12", i:"Lie flat, arms extended past your head, legs straight. In one motion, lift your torso and legs together, reaching your hands toward your toes so your body folds into a V. Lower everything with control back to a hover. Exhale hard on the way up; keep the movement smooth rather than flung."},
+  {n:"Kettlebell One-Legged Deadlift", p:"hinge", eq:["kb"], r:"8/side", i:"Hold the bell in one hand and balance on the opposite leg, soft knee. Hinge at the hip, letting the free leg extend straight behind you as your torso and the bell lower together \u2014 hips staying square to the floor. Push the hips forward to stand tall. Slow and balanced beats deep and wobbly."},
+  {n:"Kettlebell Pistol Squat", p:"lunge", eq:["kb"], r:"5/side", i:"Hold a light bell at your chest as a counterbalance and stand on one leg, the other extended in front. Squat all the way down on the standing leg with the chest tall, then drive back up. The bell out front makes the balance easier, not harder. Use the box to sit back onto if the full range isn't there yet."},
+  {n:"Knee Tuck Jump", p:"cond", eq:["bw"], r:"30s", i:"From a quarter squat, jump and drive both knees up toward your chest, then land soft and quiet with bent knees, resetting briefly before the next jump. Land like a cat every single time. If the tucks get sloppy, switch to plain jump squats and keep moving."},
+  {n:"Oblique Crunches", p:"core", eq:["bw"], r:"15/side", i:"Lie on your back and drop both knees to one side, shoulders staying flat. Crunch straight up toward the ceiling, feeling the side of your waist do the work, and lower slowly. Complete all reps, then switch the knees to the other side. Small precise range \u2014 no yanking on the neck."},
+  {n:"Plank", p:"core", eq:["bw"], r:"30s", i:"Forearms on the floor, elbows under shoulders, body one straight line from head to heels. Squeeze the glutes, brace the belly, and hold \u2014 hips never sagging or piking. Breathe steadily the whole time. When the shape breaks, the set is over, whatever the clock says."},
+  {n:"Push-Up Wide", p:"push", eq:["bw"], r:"12", i:"A push-up with hands set well outside shoulder width. Lower your chest to the floor with control, elbows tracking at roughly forty-five degrees, and press away to full lockout. The wide hands shift more load to the chest. Same rigid body line as every push-up \u2014 no sagging hips."},
+  {n:"Rocket Jump", p:"cond", eq:["bw"], r:"30s", i:"From a deep squat with arms down at your sides, explode straight up reaching both arms overhead like a rocket launching, then land soft into the next squat. Full extension at the top \u2014 hips, knees, and ankles all snapping straight. Quiet landings, steady rhythm for the interval."},
+  {n:"Russian Twist", p:"core", eq:["bw"], r:"20 total", i:"Sit with knees bent, heels lightly touching the floor (or lifted to progress), torso leaned back to forty-five degrees with a long spine. Rotate your ribcage side to side, hands sweeping across your body \u2014 the shoulders turn, not just the arms. Slow controlled turns; count both sides."},
+  {n:"Scissors Jump", p:"cond", eq:["bw"], r:"30s", i:"From a split stance, jump and switch your legs in the air, landing with the opposite foot forward in a shallow lunge, and immediately jump again. Soft landings, tall torso, arms driving in rhythm. It's a lunge and a jump in conversation \u2014 keep both polite."},
+  {n:"Side Standing Long Jump", p:"cond", eq:["bw"], r:"30s", i:"From an athletic stance, jump laterally as far as you can control, landing soft on both feet in a partial squat \u2014 stick it for a beat \u2014 then jump back the other way. Land quietly with knees tracking over toes. Distance means nothing if the landing crashes."},
+  {n:"Single-Arm Push-Up", p:"push", eq:["bw"], r:"5/side", i:"Set a very wide foot stance, one hand centered under your chest, the other behind your back. Lower as far as you can control \u2014 even a few inches counts \u2014 and press back up, fighting the twist the whole way. Scale by elevating the hand on the box. A short, honest range beats a collapsing full one."},
+  {n:"Sit-Up", p:"core", eq:["bw"], r:"15", i:"Lie back with knees bent, feet flat, hands crossed on your chest or lightly at your temples. Curl up one vertebra at a time until your chest approaches your knees, exhale at the top, then lower with the same control. No flinging the arms or yanking the neck \u2014 the abs do every inch."},
+  {n:"Split Squat with Dumbbells", p:"lunge", eq:["db"], r:"8/side", i:"Take a long split stance holding DBs at your sides. Lower straight down until the back knee hovers just off the floor, front shin vertical, torso tall. Drive through the front heel to stand \u2014 feet staying planted the whole set. All reps one side, then switch."},
+  {n:"Vertical Swing", p:"cond", eq:["db"], r:"15", i:"A swing variant that finishes tall: snap the hips exactly as in a standard swing, but let the bell travel higher \u2014 up to eye level \u2014 keeping the arms relaxed and the bell close. The hips still do everything; the extra height just proves the snap was sharp. Guide it back down into the next hike."},
+  {n:"Basic Toe Touch", p:"core", eq:["bw"], r:"15", i:"Lie on your back with legs straight up toward the ceiling. Reach your hands up and crunch your shoulder blades off the floor to touch (or reach toward) your toes, exhaling hard, then lower slowly. The legs stay tall and still \u2014 all the motion comes from curling the ribs up."},
+  {n:"Bodyweight Incline Side Plank", p:"core", eq:["bw"], r:"30s/side", i:"A side plank with your supporting forearm on the box instead of the floor \u2014 the incline takes some load off while you build up. Body in one straight line, hips lifted proudly, top arm on your hip or reaching up. Hold, breathing steadily, then switch sides."},
+  {n:"Curtsey Squat", p:"lunge", eq:["bw"], r:"10/side", i:"From standing, step one leg back and across behind the other \u2014 like a curtsy \u2014 and lower until the front thigh nears parallel, torso tall. Drive through the front heel to return. The crossing line works the glutes from an angle regular lunges miss. Keep the front knee tracking straight ahead."},
+  {n:"Flutter Kicks", p:"core", eq:["bw"], r:"30s", i:"Lie on your back, legs straight, lower back pressed into the floor, heels hovering a few inches up. Kick the legs in small, quick alternating flutters \u2014 hands under your hips if the lower back complains. The moment the back arches off the floor, raise the legs higher or rest."},
+  {n:"Front Plank With Twist", p:"core", eq:["bw"], r:"10/side", i:"From a forearm plank, rotate your hips to dip one side toward the floor, then come back through center and dip the other \u2014 shoulders staying square, feet pivoting naturally. Slow, controlled dips. The obliques steer; the shoulders just hold the line."},
+  {n:"Glute Bridge March", p:"hinge", eq:["bw"], r:"8\u201312", i:"Set a high two-foot glute bridge, hips locked up. Keeping the hips absolutely level, lift one knee toward your chest, place it back, then lift the other \u2014 a slow march in the air. The moment your hips dip or tilt, the rep failed; slow down and squeeze harder. Sneaky-hard glute and core work."},
+  {n:"Seated Leg Raise", p:"core", eq:["bw"], r:"12", i:"Sit tall with hands planted just behind your hips, legs extended in front. Lean back slightly, then lift both straight legs off the floor, pause, and lower to a hover \u2014 never fully resting. Keep the chest proud rather than slumping. Bend the knees to scale it down."},
+  {n:"Shoulder Tap", p:"core", eq:["bw"], r:"20 taps", i:"From a push-up-position plank, feet slightly wide, lift one hand and tap the opposite shoulder, then switch \u2014 hips staying dead level, as if balancing a drink on your back. Slow deliberate taps beat fast wobbly ones. Count total taps across both sides."},
+  {n:"Superman Push-Up", p:"hinge", eq:["bw"], r:"10 slow", i:"Lie face-down, arms extended past your head. Lift arms, chest, and legs off the floor into a full superman, pause, then \u2014 keeping everything hovering \u2014 draw the elbows down toward your ribs and press them back overhead. That press-and-reach while hovering is the rep. Lower everything with control at the end. Look at the floor throughout."},
+  {n:"Plank Up-Downs", p:"core", eq:["bw"], r:"8\u201310", i:"Start in a forearm plank. Press up onto one hand, then the other, arriving in a full push-up plank; lower back to the forearms one arm at a time. Alternate the leading arm each rep. Hips stay as level as possible throughout \u2014 the slower you go, the more honest it is."},
+  {n:"Side Plank Rotation", p:"core", eq:["bw"], r:"8/side", i:"Set a strong side plank, top arm reaching at the ceiling. Sweep that arm down and thread it through the gap under your torso, rotating the shoulders, then unwind and open back up to the ceiling. Hips stay lifted the entire time. All reps one side, then switch. A side plank that moves \u2014 and moves you."},
+  {n:"Hollow Rocks", p:"core", eq:["bw"], r:"10\u201315", i:"Set your hollow position \u2014 lower back pressed down, shoulders and legs hovering, arms extended. Now rock gently from shoulders to heels like a rocking chair, without ever letting the shape bend or the back arch. Small controlled rocks. If the shape breaks, pause and reset; the shape is everything."},
+  {n:"Bird Dog Row (band)", p:"core", eq:["band"], r:"8/side", i:"Anchor the band low. Get on hands and knees, then extend one leg straight back \u2014 that's your bird-dog base. With the opposite hand, row the band to your ribs without any wobble through the hips or shoulders. Slow reps, then switch sides. The row is easy; the not-moving is the workout."},
+  {n:"Single-Leg Glute Bridge", p:"hinge", eq:["bw"], r:"8\u201310/side", i:"Lie on your back, one foot planted close to your hips, the other leg extended or held to your chest. Drive through the planted heel to lift your hips as high as they will go, squeezing the glute hard at the top \u2014 hips staying square, not tilting. Lower with control. All reps one side, then switch."},
+  {n:"Slow Eccentric Push-Up (5s down)", p:"push", eq:["bw"], r:"6\u20138", i:"A push-up where the lowering takes a full five seconds \u2014 count them honestly. Chest grazes the floor, then press up at normal speed (from the knees if needed; the lowering is what counts). Body stays one rigid line throughout. Five slow reps here out-train fifteen fast ones."},
+  {n:"Reverse Plank", p:"core", eq:["bw"], r:"20\u201330s", i:"Sit with legs extended, hands on the floor behind your hips, fingers pointing toward your feet. Press through the hands and lift your hips until your body forms one straight line facing the ceiling, head neutral. Hold, breathing steadily, hips refusing to sag. It opens the shoulders and wakes the entire backside chain."},
+  {n:"Row Sprints", p:"erg", eq:["rower"], r:"20s hard / 10s easy", i:"On the rower: pull maximum-effort strokes for the work window, then rest fully during the off window, repeating until the zone ends. Drive sequence every stroke: legs push first, then the body swings back, then the arms finish. Recover in reverse. Hard means hard \u2014 the rest is there so the sprints stay honest."},
+  {n:"Row 250m Repeats", p:"erg", eq:["rower"], r:"rest 30s between", i:"Row 250 meters at a hard, strong pace, then take about thirty seconds of easy paddling or rest, and repeat until the zone ends. Legs-body-arms on every drive; arms-body-legs on every recovery. Aim to hold the same split each repeat \u2014 pacing discipline is the skill."},
+  {n:"Steady Row", p:"erg", eq:["rower"], r:"~24 spm, strong", i:"Continuous rowing for the whole zone at a strong, sustainable rhythm around twenty-four strokes per minute. Long full strokes: big leg drive, smooth body swing, clean arm finish, unhurried recovery. Long strokes beat frantic ones every time. Settle in and let it burn slowly."},
+  {n:"Row Ladder 100-200-300m", p:"erg", eq:["rower"], r:"easy 30s between", i:"Row 100 meters hard, paddle easy about thirty seconds; then 200 meters hard, easy again; then 300 meters hard. If time remains, come back down the ladder. Keep the drive sequence clean as the distances grow \u2014 the ladder tests whether your form survives fatigue."},
+  {n:"Row 200m + Hollow Rocks x10", p:"erg", eq:["rower"], r:"repeat for the zone", i:"A two-station mini-circuit: row 200 meters hard, then hop off and do ten controlled hollow rocks on the mat, then get back on the rower. Repeat the pair until the zone ends. Move briskly between stations but never rush the hollow shape \u2014 lower back stays pressed down on every rock."},
+  {n:"Row 150m + Plank 0:30", p:"erg", eq:["rower"], r:"repeat for the zone", i:"Alternate all zone: row 150 meters strong, then hold a strict thirty-second plank \u2014 straight line, braced belly, level hips. Back on the rower and repeat. The plank after rowing teaches your core to stay honest while your heart pounds."},
+  {n:"Row 200m + Dead Bug x10", p:"erg", eq:["rower"], r:"repeat for the zone", i:"Alternate for the whole zone: 200 meters of strong rowing, then ten slow dead bugs \u2014 lower back glued down, opposite arm and leg lowering with a full exhale. The contrast of hard pulling and precise core control is the whole workout in miniature."},
+  {n:"Pyramid Run", p:"run", eq:["treadmill"], r:"Walk 1:00 \u2192 Jog 1:00 \u2192 Run 1:00 \u2192 Jog 1:00 \u2192 Walk 1:00", i:"On the treadmill for the full zone: walk one minute, jog one minute, run one minute, back down to a jog, and finish walking. Adjust speeds so the run minute feels genuinely hard but smooth. Stand tall, quick light steps, no holding the rails."},
+  {n:"30-20-10 Intervals", p:"run", eq:["treadmill"], r:"Walk 0:30 / Jog 0:20 / Sprint 0:10 \u2014 repeat \u00d75", i:"Repeat this cycle for the zone: thirty seconds easy walk, twenty seconds relaxed jog, ten seconds near-sprint. About five rounds fills the five minutes. The ten-second surges should be fast but controlled \u2014 increase the belt gradually and straddle carefully if you need to reset. Tall posture, no rails."},
+  {n:"Hill Climb", p:"run", eq:["treadmill"], r:"Steady jog, raise incline +1% every minute", i:"Set a steady jogging pace you can hold, then raise the incline one percent every minute for the whole zone. The pace stays constant; the hill does the work. Stay tall \u2014 resist the urge to lean into the belt or grab the rails. By minute five you will have found the sweat you came for."},
+  {n:"Negative Split Run", p:"run", eq:["treadmill"], r:"Every minute slightly faster than the last", i:"Start at a comfortable jog and make every minute slightly faster than the one before \u2014 small bumps, about 0.2 to 0.3 speed each time. The last minute should be honestly hard. Finishing faster than you started trains pacing and mental discipline in one go."},
+  {n:"Incline Power Walk", p:"run", eq:["treadmill"], r:"10\u201312% incline, brisk pace, hands off rails", i:"Set the incline steep \u2014 ten to twelve percent \u2014 and walk briskly for the entire zone, hands off the rails completely. Pump the arms, take strong full steps, and keep the chest tall. It looks easy from across the gym; it is not. Excellent sweat with zero impact on the knees."},
+  {n:"Run/Recover Intervals", p:"run", eq:["treadmill"], r:"Run 0:45 hard / Walk 0:45 \u2014 repeat", i:"Alternate forty-five seconds of hard running with forty-five seconds of walking for the full zone. The run pace should be one you could not hold for five straight minutes \u2014 that is what the walks are for. Step to the sides of the belt or lower the speed smoothly between efforts. Tall and smooth every interval."},
+  {n:"Ladder Up", p:"run", eq:["treadmill"], r:"Walk 1:00 \u2192 Jog 2:00 \u2192 Run 2:00", i:"One climb for the zone: walk briskly for one minute, jog for two minutes, then run for two minutes. Each gear change is deliberate \u2014 settle into the new pace before judging it. Finish the run portion strong, and you have earned Zone Two's first exercise."},
+  {n:"Rolling Hills", p:"run", eq:["treadmill"], r:"Jog; alternate 1:00 at 0% / 1:00 at 4\u20136%", i:"Jog at a steady pace and alternate the incline: one minute flat, one minute at four to six percent, repeating for the whole zone. Keep the same speed on the hills \u2014 the incline is the interval. Tall posture, short quick steps on the climbs, and recover your breathing on the flats."},
+  {n:"Superman Y Raise", p:"pull", eq:["bw"], r:"10 slow", i:"Lie face-down, arms extended past your head in a Y, thumbs up. Lift your chest, arms, and legs off the floor together, squeezing the entire back of your body \u2014 especially between the shoulder blades \u2014 and pause a beat at the top. Lower with control, hovering if you can. Look down throughout to keep the neck neutral."},
+  {n:"Reverse Snow Angel", p:"pull", eq:["bw"], r:"8\u201310 slow", i:"Lie face-down, chest slightly lifted, arms at your sides hovering off the floor, thumbs up. Sweep the straight arms in a wide arc from your hips all the way overhead and back \u2014 like a snow angel in reverse \u2014 never letting them touch the floor. Slow and smooth; the burn between the shoulder blades means it is working."},
+  {n:"Band Bent-Over Row", p:"pull", eq:["band"], r:"10\u201314", i:"Stand on the band with both feet and hinge to about forty-five degrees, back flat, holding a handle in each hand. Row both hands to your lower ribs, driving the elbows back and squeezing the shoulder blades together hard. Pause a beat at the top, then lower slowly against the band's pull. The torso stays frozen in the hinge the entire set \u2014 no bouncing upright to cheat."},
+  {n:"Kneeling Band Lat Pulldown", p:"pull", eq:["band"], r:"10\u201314", i:"Anchor the band overhead (squat rack works). Kneel facing it, arms extended up gripping the band. Pull your elbows down and back to your ribs, squeezing the lats like you're putting your elbows in your back pockets. Control the return all the way to full stretch. Chest stays proud; no leaning back to cheat the pull."},
+  {n:"Band Straight-Arm Pulldown", p:"pull", eq:["band"], r:"10\u201314", i:"Anchor the band high and step back, arms extended in front at shoulder height, slight hinge in the hips. With completely straight arms, sweep your hands down to your thighs in one arc, feeling the lats do all the work. Return slowly to the top stretch. If the arms bend, it becomes a triceps move \u2014 keep them locked."},
+  {n:"Seated Band Row", p:"pull", eq:["band"], r:"10\u201314", i:"Sit on the floor, legs extended, band looped around your feet, a handle in each hand. Sit tall, then pull both hands to your lower ribs \u2014 elbows skimming close, shoulder blades squeezing together. Pause, then return slowly, letting your shoulders reach forward at the stretch. The tall spine never slumps; this is the classic cable row without the cable."},
+  {n:"DB Rear Delt Fly", p:"pull", eq:["db"], r:"10\u201314", i:"Hinge to about forty-five degrees with a flat back, light DBs hanging below your chest, slight elbow bend. Raise both arms out wide to your sides like spreading wings, squeezing the rear shoulders and upper back at the top. Lower slowly. Light weight, strict form \u2014 this rescues the rear delts that all pressing leaves behind."},
+  {n:"Prone T Raise", p:"pull", eq:["bw"], r:"10\u201314 slow", i:"Lie face-down, arms straight out to your sides forming a T, thumbs pointing up. Lift your chest slightly and raise both arms toward the ceiling, squeezing hard between the shoulder blades, pause a full beat, then lower until they hover. Look down at the floor throughout to keep the neck long. Small motion, big medicine for the upper back."},
+  {n:"Farmer's March", p:"carry", eq:["kb","db"], r:"40s", i:"Hold a heavy bell or DB in each hand at your sides, standing tall. March in place with deliberate knee lifts \u2014 shoulders back and down, ribs stacked over hips, zero lean or sway. The weights will try to rush or slump you; refuse both. All the value of a farmer carry in one square meter of floor."},
+  {n:"Suitcase March", p:"carry", eq:["kb"], r:"20s/side", i:"Hold one heavy bell at your side like a suitcase and march in place, knees driving to hip height. The offset load will pull you sideways \u2014 stay dead-level through the shoulders and hips, core braced hard. Switch hands at halftime. An anti-lean core drill disguised as marching."},
+  {n:"Racked KB March", p:"carry", eq:["kb"], r:"30s", i:"Clean the bell to the rack position \u2014 resting on your forearm at the shoulder, elbow tucked. March in place with tall posture and controlled knee lifts, ribs stacked, refusing any lean toward or away from the bell. Breathe steadily; the rack makes that harder than it sounds. Switch sides each round."},
+];
+
+const MODES = {
+  upper: {
+    label:"Upper + Hinge",
+    sub:"Tuesday flavor \u2014 back-forward upper body, core throughout",
+    zones:[
+      {t:"Hinge \u00b7 Pull \u00b7 Core", ps:["hinge","pull","core"]},
+      {t:"Push \u00b7 Core \u00b7 Pull", ps:["push","core","pull"]},
+      {t:"Pull \u00b7 Hinge \u00b7 Core", ps:["pull","hinge","core"]},
+      {t:"Push \u00b7 Carry \u00b7 Core", ps:["push","carry","core"]},
+      {t:"Core \u00b7 Pull \u00b7 Push", ps:["core","pull","push"]},
+      {t:"Cond \u00b7 Core \u00b7 Cond", ps:["cond","core","cond"]},
+    ]
+  },
+  lower: {
+    label:"Lower + Push/Pull",
+    sub:"Wednesday flavor \u2014 legs lead, back assists, core throughout",
+    zones:[
+      {t:"Squat \u00b7 Pull \u00b7 Core", ps:["squat","pull","core"]},
+      {t:"Hinge \u00b7 Push \u00b7 Core", ps:["hinge","push","core"]},
+      {t:"Lunge \u00b7 Pull \u00b7 Core", ps:["lunge","pull","core"]},
+      {t:"Hinge \u00b7 Core \u00b7 Squat", ps:["hinge","core","squat"]},
+      {t:"Carry \u00b7 Pull \u00b7 Core", ps:["carry","pull","core"]},
+      {t:"Cond \u00b7 Core \u00b7 Cond", ps:["cond","core","cond"]},
+    ]
+  },
+  total: {
+    label:"Total Body",
+    sub:"Everything, everywhere \u2014 back-forward, core throughout",
+    zones:[
+      {t:"Hinge \u00b7 Pull \u00b7 Core", ps:["hinge","pull","core"]},
+      {t:"Squat \u00b7 Push \u00b7 Core", ps:["squat","push","core"]},
+      {t:"Pull \u00b7 Lunge \u00b7 Core", ps:["pull","lunge","core"]},
+      {t:"Hinge \u00b7 Pull \u00b7 Core", ps:["hinge","pull","core"]},
+      {t:"Carry \u00b7 Pull \u00b7 Core", ps:["carry","pull","core"]},
+      {t:"Cond \u00b7 Core \u00b7 Cond", ps:["cond","core","cond"]},
+    ]
+  }
+};
+
+const EQUIP = [
+  {k:"kb", label:"Kettlebells", on:true},
+  {k:"band", label:"Bands", on:true},
+  {k:"box", label:"Plyo Box", on:true},
+  {k:"db", label:"DBs \u2264 20", on:true},
+  {k:"roller", label:"Ab Roller", on:true},
+  {k:"bw", label:"Bodyweight", on:true},
+  {k:"heavydb", label:"Heavy DBs (planned)", on:false},
+  {k:"treadmill", label:"Treadmill", on:false},
+  {k:"rower", label:"Rower", on:false},
+];
+
+function phase(week){
+  const c = ((week-1) % 6) + 1;
+  if (c<=2) return {name:"Week "+week+" \u00b7 Base", tip:"Own the movements. Moderate loads, crisp reps, top of the rep range only if form is perfect."};
+  if (c<=4) return {name:"Week "+week+" \u00b7 Density", tip:"Same loads, more work: add 1\u20132 reps per set or squeeze in an extra round per zone."};
+  if (c===5) return {name:"Week "+week+" \u00b7 Load", tip:"Go heavier: bump the KB/DB one size on your strongest 2\u20133 stations. Fewer reps is fine."};
+  return {name:"Week "+week+" \u00b7 Deload", tip:"Recovery week \u2014 lighter loads, smooth tempo, extra mobility. You earn next cycle here."};
+}
+
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("fc_"+k); return v===null?d:JSON.parse(v);}catch(e){return d} },
+  set(k,v){ try{ localStorage.setItem("fc_"+k, JSON.stringify(v)); }catch(e){} }
+};
+let mode = store.get("mode","upper");
+let week = store.get("week",1);
+let soundOn = store.get("sound",true);
+let equipState = store.get("equip", Object.fromEntries(EQUIP.map(e=>[e.k,e.on])));
+let warmOn = store.get("warm",true);
+let coolOn = store.get("cool",true);
+let loads = store.get("loads",{});     // anchor loads by movement family
+let history = store.get("hist",[]);    // saved sessions
+const LOADED = ["kb","db","heavydb"];
+const FAM = {
+  swing:{label:"Swing / Clean", rx:/swing|clean|snatch/i},
+  hinge:{label:"Deadlift / RDL", rx:/deadlift|rdl|romanian|good morning|hip thrust/i},
+  squat:{label:"Squat / Lunge", rx:/squat|lunge|step-?up|split/i},
+  press:{label:"Press", rx:/press(?!.*pallof)/i},
+  row:{label:"Row", rx:/\brow\b(?! ladder)|\brow\b/i},
+  carry:{label:"Carry", rx:/carry|farmer/i},
+  tgu:{label:"Turkish Get-Up", rx:/get-?up/i},
+};
+const GROUPS = [
+  [/superman push/i,'superman'],[/jump squat/i,'jumpsquat'],[/renegade row/i,'renegade'],
+  [/row sprints|row \d|steady row|row ladder|row .*\+/i,'erg'],
+  [/seated band row|^band row$/i,'row-anchored'],
+  [/straight-arm/i,'straightarm'],[/pulldown/i,'pulldown'],
+  [/pull-apart|face pull|rear delt/i,'reardelt'],[/high pull/i,'highpull'],
+  [/prone t|superman y|snow angel/i,'prone-raise'],
+  [/row/i,'row-bent'],
+  [/swing/i,'swing'],[/deadlift|rdl|romanian/i,'deadlift'],[/good morning/i,'goodmorning'],[/clean/i,'clean'],
+  [/goblet|front-rack squat|box squat|^squat$|air squat|bodyweight squat/i,'squat-bi'],
+  [/step-?up/i,'stepup'],[/lateral lunge|cossack|side lunge/i,'lateral-lunge'],
+  [/split squat|bulgarian/i,'splitsquat'],[/lunge/i,'lunge'],
+  [/hindu/i,'hindu'],[/pike push/i,'pike'],[/wall walk|handstand/i,'wallwalk'],[/push-?up/i,'pushup'],
+  [/floor press/i,'floorpress'],[/overhead press|push press|half-kneeling kb press/i,'press-v'],[/chest press/i,'chestpress'],
+  [/get-?up/i,'tgu'],[/rollout/i,'rollout'],[/shoulder tap/i,'planktap'],
+  [/side plank/i,'sideplank'],[/plank up-down/i,'plankupdown'],[/plank/i,'plank'],
+  [/hollow/i,'hollow'],[/dead bug/i,'deadbug'],[/pallof/i,'pallof'],[/halo/i,'halo'],[/windmill/i,'windmill'],
+  [/bear crawl/i,'bearcrawl'],[/crab/i,'crab'],[/farmer|suitcase|racked/i,'carry-loaded'],
+  [/burpee/i,'burpee'],[/box jump/i,'boxjump'],[/mountain climber/i,'mtnclimber'],[/skater/i,'skater'],
+  [/glute bridge|hip thrust|bridge/i,'bridge'],
+  [/jumping jack/i,'jack'],[/crunch/i,'crunch'],[/sit-up/i,'situp'],[/twist/i,'twist'],
+  [/leg raise|knee raise/i,'legraise'],[/toe touch/i,'toetouch'],[/flutter|scissor/i,'flutter'],
+  [/high knee|butt kick/i,'runinplace'],[/inchworm/i,'inchworm'],[/superman/i,'superman'],
+];
+function groupOf(e){
+  if(e.p==='run') return 'run';
+  for(var i=0;i<GROUPS.length;i++){ if(GROUPS[i][0].test(e.n)) return GROUPS[i][1]; }
+  return e.n.toLowerCase();
+}
+BANK.forEach(function(e){ e.g = groupOf(e); });
+const MRULES = [
+ [/swing|deadlift|rdl|romanian|good morning|hip thrust|glute bridge|kickback|superman/i,["glutes","hams","lowback"]],
+ [/bridge/i,["glutes","hams"]],
+ [/squat|wall sit/i,["quads","glutes"]],
+ [/lunge|step-?up|split|pistol|curtsey/i,["quads","glutes"]],
+ [/clean|snatch/i,["glutes","hams","shoulders"]],
+ [/floor press|chest press|push-?up|fly/i,["chest","triceps","shoulders"]],
+ [/press|pike/i,["shoulders","triceps"]],
+ [/pulldown|straight-arm/i,["lats","biceps"]],
+ [/row(?! ladder)|upright row/i,["lats","upperback","biceps"]],
+ [/pull-apart|face pull|rear delt|prone t|snow angel|superman y|high pull/i,["upperback","shoulders"]],
+ [/get-?up|windmill|halo/i,["shoulders","abs","obliques"]],
+ [/side plank|side bend|twist|oblique|windshield/i,["obliques","abs"]],
+ [/plank|rollout|hollow|dead bug|crunch|sit-up|v-up|leg raise|knee raise|toe touch|flutter|scissor|jackknife|tuck/i,["abs"]],
+ [/crawl|crab/i,["shoulders","abs","quads"]],
+ [/march|carry|farmer|suitcase|racked/i,["abs","grip","glutes"]],
+ [/burpee|sprawl/i,["chest","quads","abs"]],
+ [/jump|hop|skater|bound/i,["quads","glutes","calves"]],
+ [/mountain climber|high knee|butt kick|jack/i,["hipflex","abs","calves"]],
+ [/pallof/i,["obliques","abs"]],
+ [/inchworm/i,["hams","abs","shoulders"]],
+];
+function musclesOf(e){
+  if(e.p==='run') return ["quads","hams","calves","hipflex"];
+  if(e.p==='erg') return ["lats","upperback","quads","abs"];
+  for(var i=0;i<MRULES.length;i++){ if(MRULES[i][0].test(e.n)) return MRULES[i][1]; }
+  return {hinge:["glutes","hams"],squat:["quads","glutes"],lunge:["quads","glutes"],push:["chest","shoulders","triceps"],pull:["lats","upperback"],core:["abs"],carry:["abs","grip"],cond:["quads","calves"]}[e.p]||["abs"];
+}
+BANK.forEach(function(e){ e.m = musclesOf(e); });
+const STRETCHES = [
+ {n:"Standing Forward Fold", m:["hams","lowback"], r:"45s", i:"Feet hip-width, soft knees, and fold forward letting the arms and head hang completely heavy. Sway gently side to side. Generous knee bend \u2014 this drains the hamstrings and spine, it doesn't test them."},
+ {n:"Band Lying Hamstring Stretch", m:["hams","calves"], band:1, r:"45s (switch halfway)", i:"Lie on your back, loop the band around one foot, and gently pull the straight leg toward you until the hamstring speaks \u2014 about 70% effort, never a yank. Flex the foot to include the calf. Switch legs at halfway."},
+ {n:"Low Lunge Hip Flexor Stretch", m:["hipflex","quads"], r:"45s (switch halfway)", i:"Back knee down, front foot planted, and sink the hips gently forward until the front of the rear hip opens. Sweep the same-side arm overhead with a slight side bend for extra length. Tall chest, slow breath. Switch sides halfway."},
+ {n:"Standing Quad Stretch", m:["quads","hipflex"], r:"45s (switch halfway)", i:"Stand tall (touch a wall or rack for balance), grab one ankle behind you, and pull the heel toward your glute \u2014 knees together, hips pushed slightly forward, no arching. Switch legs at halfway."},
+ {n:"Figure-Four Stretch", m:["glutes"], r:"45s (switch halfway)", i:"On your back, cross one ankle over the opposite knee, thread your hands behind that thigh, and pull it toward your chest until the outer hip and glute release. Keep the head and shoulders relaxed on the floor. Switch at halfway."},
+ {n:"Pigeon Pose", m:["glutes","hipflex"], r:"45s (switch halfway)", i:"From all fours, slide one shin forward and across, extend the other leg long behind you, and settle the hips down square. Fold over the front shin as far as feels productive and breathe into the outer hip. Switch sides at halfway."},
+ {n:"Child's Pose", m:["lowback","lats","shoulders"], r:"45s", i:"Knees wide, big toes together, hips melting back toward the heels, arms long in front, forehead down. Breathe slow and deep through the nose \u2014 each exhale sinks the hips a little further. The session's closing credits."},
+ {n:"Supine Twist", m:["obliques","lowback","glutes"], r:"45s (switch halfway)", i:"On your back, hug the knees in, then let them fall together to one side while the arms open wide and the gaze goes the other way. Both shoulders stay heavy on the floor. Gentle decompression \u2014 no forcing the knees down. Switch at halfway."},
+ {n:"Band Chest Opener", m:["chest","shoulders","biceps"], band:1, r:"45s", i:"Hold the band behind your back with both hands, arms long, and gently lift the hands away from your body until the chest and front shoulders open. Ribs stay down, neck long. Small movement, big relief after pressing and planking."},
+ {n:"Band Overhead Lat Stretch", m:["lats","shoulders"], band:1, r:"45s (switch halfway)", i:"Anchor the band high (rack works), grip with one hand, and sit your hips back away from the anchor until the whole side of your torso lengthens. Breathe into the ribs on that side. Switch arms at halfway."},
+ {n:"Thread the Needle", m:["upperback","shoulders"], r:"45s (switch halfway)", i:"From all fours, slide one arm under and across your body, letting that shoulder and ear rest on the floor, hips staying high. Feel the stretch wrap around the upper back and rear shoulder. Switch sides at halfway."},
+ {n:"Cross-Body Shoulder Stretch", m:["shoulders","upperback"], r:"45s (switch halfway)", i:"Standing tall, draw one straight arm across your chest and hug it closer with the other forearm \u2014 shoulder staying down away from the ear. Breathe. Switch arms at halfway."},
+ {n:"Overhead Triceps Stretch", m:["triceps","lats"], r:"45s (switch halfway)", i:"Reach one arm overhead, drop the hand behind your neck, and use the other hand on the elbow to gently deepen it \u2014 ribs down, no arching. The back of the arm and the lat both lengthen. Switch at halfway."},
+ {n:"Cobra Stretch", m:["abs","hipflex"], r:"45s", i:"Lie face-down, hands under shoulders, and press the chest up while the hips stay heavy on the floor \u2014 elbows soft, shoulders away from ears. Rise only as far as the lower back stays comfortable. Lengthens everything the crunches and planks just shortened."},
+ {n:"Butterfly Stretch", m:["adductors","glutes"], r:"45s", i:"Sit tall, soles of the feet together, knees falling wide. Hold the ankles and hinge gently forward from the hips with a long spine \u2014 no rounding to force depth. Let gravity and slow breath do the work on the inner thighs."},
+ {n:"Standing Calf Stretch", m:["calves"], r:"45s (switch halfway)", i:"Hands on a wall or rack, one leg stepped back with the heel pressed down and the knee straight. Lean in until the calf lengthens; bend the back knee slightly to move it lower toward the ankle. Switch legs at halfway."},
+ {n:"Cat-Cow", m:["lowback","abs"], r:"45s", i:"On all fours, alternate slowly between arching the spine up like an angry cat (exhale) and dipping the belly while lifting the gaze (inhale). Move with the breath, one smooth wave per cycle. Gentle mobilization to close the spine's workday."},
+ {n:"Forearm & Wrist Stretch", m:["grip"], r:"45s", i:"Kneel and place the palms flat on the floor, fingers pointing back toward your knees, and lean gently backward until the forearms lengthen. Then flip the hands and stretch the other way. Relief for everything the bells made your grip do."},
+];
+function famFor(e){
+  if(!e.eq.some(function(q){return LOADED.indexOf(q)>=0;})) return null;
+  for(var k in FAM){ if(FAM[k].rx.test(e.n)) return k; }
+  return null;
+}
+function lastLoadHint(e){
+  var f=famFor(e);
+  return (f && loads[f]) ? ' \u00b7 last '+loads[f]+' lb' : '';
+}
+const WARMUP = [
+ {t:"Pulse", len:120, exs:[
+   {n:"Easy Jog in Place", r:"0:30", i:"Light bounce, relaxed shoulders, easy breathing."},
+   {n:"High Knees", r:"0:30", i:"Drive knees toward hip height; quick, light feet."},
+   {n:"Butt Kicks", r:"0:30", i:"Heels flick up to the glutes; stay tall."},
+   {n:"Lateral Shuffle", r:"0:30", i:"Low athletic stance; shuffle a few steps each way."}]},
+ {t:"Sun Salutations", len:120, exs:[
+   {n:"Sun Salutation Flow", r:"3–4 rounds", i:"Reach up, fold, half-lift, plank, lower, up-dog, down-dog, step forward, rise. Smooth breath-paced rounds."},
+   {n:"Add: Low Lunge Reach", r:"each round", i:"In the lunge, sweep arms overhead — long hip flexor, proud chest."}]},
+ {t:"Lower Dynamics", len:90, exs:[
+   {n:"Leg Swings (front + side)", r:"10 each", i:"Hold support; swing easy with growing amplitude. Gentle on the hamstrings."},
+   {n:"Walking Hamstring Scoops", r:"8 steps", i:"Heel out, hips back, scoop the floor — mild stretch only, never a yank."},
+   {n:"Hip Circles", r:"5 each way", i:"Big slow circles from the hip socket."}]},
+ {t:"Upper Opening", len:90, exs:[
+   {n:"Band Pull-Aparts", r:"15", i:"Squeeze the shoulder blades; band touches the chest."},
+   {n:"Arm Circles + Scap Push-Ups", r:"10 each", i:"Circles grow bigger; then in plank, pinch and spread the blades without bending elbows."},
+   {n:"Bear Crawl Length", r:"1 trip", i:"One smooth crawl to switch the whole system on."}]},
+];
+let lightState = store.get("light",{});
+const AVOID = {
+  hams:{label:"Hamstrings", rx:/deadlift|rdl|romanian|good morning|swing|hip thrust|bridge|hamstring|leg curl|nordic|clean|snatch|kickback/i},
+  knees:{label:"Knees / Quads", rx:/squat|lunge|step-?up|pistol|jump|hop|skater|bound|wall sit|split|climber/i},
+  shoulders:{label:"Shoulders", rx:/press|push-?up|handstand|pike|overhead|halo|windmill|get-?up|wall walk|plank up|fly/i},
+  lowback:{label:"Lower Back", rx:/deadlift|good morning|swing|superman|back extension|windmill|rollout|clean|snatch|rdl/i},
+};
+let workout = null;
+
+const $ = id => document.getElementById(id);
+function snapv(x){
+  if(x<=5) return x;
+  const A=[8,10,12,15,20,25,30,40,45,50,60];
+  let best=A[0];
+  for(var i=0;i<A.length;i++){
+    const a=A[i];
+    if(Math.abs(a-x)<Math.abs(best-x) || (Math.abs(a-x)===Math.abs(best-x)&&a>best)) best=a;
+  }
+  return best;
+}
+function prescribe(r){
+  const c = ((week-1) % 6) + 1;
+  return r.replace(/(\d+)\u2013(\d+)/g, function(_, a, b){
+    a=parseInt(a,10); b=parseInt(b,10);
+    if(c<=2) return String(snapv(Math.round((a+b)/2)));  // Base: middle, clean
+    if(c<=4) return String(snapv(b));                     // Density: top, clean
+    return String(snapv(a));                              // Load & Deload: bottom, clean
+  });
+}
+function pickWeighted(pool, used){
+  const avail = pool.filter(e=>!used.has(e.n));
+  const src = avail.length?avail:pool;
+  const bag = [];
+  src.forEach(e=>{ for(let i=0;i<1+(e.fav||0);i++) bag.push(e); });
+  return bag[Math.floor(Math.random()*bag.length)];
+}
+function activeAvoids(){ return Object.keys(AVOID).filter(k=>lightState[k]).map(k=>AVOID[k].rx); }
+function poolFor(ps, ignoreAvoids){
+  const on = Object.keys(equipState).filter(k=>equipState[k]);
+  const rxs = ignoreAvoids ? [] : activeAvoids();
+  return BANK.filter(e => ps.includes(e.p) && e.eq.some(q=>on.includes(q)) && !rxs.some(rx=>rx.test(e.n)));
+}
+function genZone(z, used, usedG){
+  if(z.solo){
+    let pool = poolFor(z.ps);
+    if(pool.length<1) pool = poolFor(z.ps, true);
+    const e = pickWeighted(pool, used);
+    if(e){ used.add(e.n); usedG.add(e.g); }
+    return {t:z.t, exs: e?[e]:[]};
+  }
+  const exs=[];
+  for(let i=0;i<3;i++){
+    const pat = z.ps[i % z.ps.length];
+    const fresh = function(p){ return p.filter(function(e){return !used.has(e.n) && !usedG.has(e.g);}); };
+    let pool = fresh(poolFor([pat]));
+    if(pool.length<1) pool = fresh(poolFor(z.ps));            // other patterns in this zone
+    if(pool.length<1) pool = fresh(poolFor(["core"]));        // safe core substitute
+    if(pool.length<1) pool = poolFor([pat]).filter(function(e){return !used.has(e.n);}); // same family ok, same move never
+    if(pool.length<1) continue;
+    const e = pickWeighted(pool, used);
+    if(!e || exs.some(function(x){return x.n===e.n;})) continue;
+    used.add(e.n); usedG.add(e.g); exs.push(e);
+  }
+  return {t:z.t, exs};
+}
+function saveBlock(){
+  store.set("block_"+mode, workout.map(function(z){return {t:z.t, exs:z.exs.map(function(e){return e.n;})};}));
+}
+function rehydrate(saved){
+  if(!saved) return null;
+  const tpl = zonesFor();
+  if(saved.length !== tpl.length) return null;
+  const byName = {}; BANK.forEach(function(e){ byName[e.n]=e; });
+  const on = Object.keys(equipState).filter(function(k){return equipState[k];});
+  const out=[];
+  for(var i=0;i<saved.length;i++){
+    const exs=[];
+    for(var j=0;j<saved[i].exs.length;j++){
+      const e = byName[saved[i].exs[j]];
+      if(!e) return null;
+      if(!e.eq.some(function(q){return on.indexOf(q)>=0;})) return null;   // equipment changed
+      exs.push(e);
+    }
+    if(tpl[i].solo && (exs.length!==1 || exs[0].p!==tpl[i].ps[0])) return null;   // machine toggle changed
+    if(!tpl[i].solo && exs.some(function(e){return e.p==='run'||e.p==='erg';})) return null;
+    out.push({t: saved[i].t, exs: exs});
+  }
+  return out;
+}
+function zonesFor(){
+  const zones = MODES[mode].zones.slice();
+  if(equipState.treadmill){ zones[0] = {t:"Run", ps:["run"], solo:true}; }
+  if(equipState.rower){ zones[5] = {t:"Row Finisher", ps:["erg"], solo:true}; }
+  return zones;
+}
+function generate(){
+  const used = new Set(), usedG = new Set();
+  workout = zonesFor().map(z=>genZone(z,used,usedG));
+}
+
+/* audio */
+let AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
+function beep(freq,dur,when){
+  freq=freq||880; dur=dur||.15; when=when||0;
+  if(!soundOn) return;
+  const ctx=ac(); if(!ctx) return;
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.frequency.value=freq; o.type="square";
+  g.gain.setValueAtTime(.0001,ctx.currentTime+when);
+  g.gain.exponentialRampToValueAtTime(.25,ctx.currentTime+when+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+when+dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(ctx.currentTime+when); o.stop(ctx.currentTime+when+dur+.05);
+}
+
+/* wake lock */
+let lock=null;
+async function wake(){ try{ lock=await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible" && running) wake(); });
+
+/* setup screen */
+function renderSetup(){
+  $("modes").innerHTML = Object.entries(MODES).map(function(pair){
+    const k=pair[0], m=pair[1];
+    return '<button class="mode '+(k===mode?'sel':'')+'" data-m="'+k+'">'+m.label+'<small>'+m.sub+'</small></button>';
+  }).join("");
+  $("chips").innerHTML = EQUIP.map(function(e){
+    return '<button class="chip '+(equipState[e.k]?'sel':'')+'" data-e="'+e.k+'">'+e.label+'</button>';
+  }).join("");
+  $("warmChip").innerHTML = '<button class="chip '+(warmOn?'sel':'')+'" id="warmToggle" '+(warmOn?'style="border-color:var(--ok);color:var(--ok)"':'')+'>Guided warmup · ~7:00</button>';
+  document.getElementById("warmToggle").onclick=function(){ warmOn=!warmOn; store.set("warm",warmOn); renderSetup(); };
+  $("lightChips").innerHTML = Object.entries(AVOID).map(function(pair){
+    const k=pair[0], a=pair[1];
+    return '<button class="chip '+(lightState[k]?'sel':'')+'" data-l="'+k+'" '+(lightState[k]?'style="border-color:var(--rest);color:var(--rest)"':'')+'>'+a.label+'</button>';
+  }).join("");
+  $("weekNum").textContent = week;
+  const p = phase(week);
+  $("phaseTxt").innerHTML = p.name+'<small>'+p.tip+'</small>';
+  $("soundBtn").textContent = soundOn ? "\uD83D\uDD0A" : "\uD83D\uDD07";
+}
+$("modes").addEventListener("click",function(e){
+  const b=e.target.closest(".mode"); if(!b) return;
+  mode=b.dataset.m; store.set("mode",mode); renderSetup();
+});
+$("chips").addEventListener("click",function(e){
+  const b=e.target.closest(".chip"); if(!b) return;
+  equipState[b.dataset.e]=!equipState[b.dataset.e];
+  store.set("equip",equipState); renderSetup();
+});
+$("lightChips").addEventListener("click",function(e){
+  const b=e.target.closest(".chip"); if(!b) return;
+  lightState[b.dataset.l]=!lightState[b.dataset.l];
+  store.set("light",lightState); renderSetup();
+});
+$("wPlus").onclick=function(){ week++; store.set("week",week); renderSetup(); };
+$("wMinus").onclick=function(){ if(week>1)week--; store.set("week",week); renderSetup(); };
+$("soundBtn").onclick=function(){ soundOn=!soundOn; store.set("sound",soundOn); renderSetup(); };
+
+/* preview screen */
+function renderPreview(){
+  $("pvTitle").textContent = MODES[mode].label;
+  const p=phase(week);
+  $("pvSub").textContent = p.name+" \u2014 "+p.tip;
+  $("pvZones").innerHTML = workout.map(function(z,i){
+    return '<div class="zone-card">'
+      +'<div class="zone-head"><div class="zone-title"><span>Z'+(i+1)+'</span>'+z.t+'</div>'
+      +'<button class="reroll" data-z="'+i+'">\u21bb swap</button></div>'
+      +z.exs.map(function(e){return '<div class="ex"><div>'+e.n+'</div><div class="reps">'+prescribe(e.r)+lastLoadHint(e)+'</div></div>';}).join("")
+      +'</div>';
+  }).join("");
+}
+$("pvZones").addEventListener("click",function(e){
+  const b=e.target.closest(".reroll"); if(!b) return;
+  const i=+b.dataset.z;
+  const rest = workout.filter(function(_,j){return j!==i;});
+  const used=new Set(rest.flatMap(function(z){return z.exs.map(function(x){return x.n});}));
+  const usedG=new Set(rest.flatMap(function(z){return z.exs.map(function(x){return x.g});}));
+  workout[i]=genZone(zonesFor()[i],used,usedG);
+  saveBlock();
+  renderPreview();
+});
+function show(id){ document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")}); $(id).classList.add("on"); window.scrollTo(0,0); }
+
+$("genBtn").onclick=function(){
+  workout = rehydrate(store.get("block_"+mode, null));
+  if(!workout){ generate(); saveBlock(); }
+  renderPreview(); show("preview");
+};
+$("regenBtn").onclick=function(){ generate(); saveBlock(); renderPreview(); };
+$("backBtn").onclick=function(){ show("setup"); };
+
+/* workout engine: prep(10) -> [work(300) rest(60)] x6, no rest after Z6 */
+const WORK=300, REST=60, PREP=10, COOL=45;
+let cooldown=[];
+function pickCooldown(){
+  const counts={};
+  workout.forEach(function(z){ z.exs.forEach(function(e){ (e.m||[]).forEach(function(mu){ counts[mu]=(counts[mu]||0)+1; }); }); });
+  const bandOK = !!equipState.band;
+  let pool = STRETCHES.filter(function(s){ return bandOK || !s.band; });
+  const picks=[];
+  for(var k=0;k<6;k++){
+    let best=null, bestScore=-1;
+    pool.forEach(function(s){
+      if(picks.indexOf(s)>=0) return;
+      let sc=0; s.m.forEach(function(mu){ sc += (counts[mu]||0); });
+      if(sc>bestScore){ bestScore=sc; best=s; }
+    });
+    if(!best) break;
+    picks.push(best);
+    best.m.forEach(function(mu){ counts[mu]=(counts[mu]||0)*0.3; });
+  }
+  return picks;
+}
+let plan=[], idx=0, remain=0, running=false, paused=false, tick=null, lastWhole=-1, endAt=0;
+
+function buildPlan(){
+  plan=[];
+  if(warmOn){ WARMUP.forEach(function(w,i){ plan.push({k:"warm",len:w.len,w:i}); }); }
+  plan.push({k:"prep",len:PREP,z:0});
+  workout.forEach(function(z,i){
+    plan.push({k:"work",len:WORK,z:i});
+    if(i<5) plan.push({k:"rest",len:REST,z:i+1});
+  });
+  if(coolOn){ cooldown = pickCooldown(); cooldown.forEach(function(s,i){ plan.push({k:"cool",len:COOL,c:i}); }); }
+}
+function fmt(s){ const m=Math.floor(s/60), ss=Math.floor(s%60); return m+":"+(ss<10?"0":"")+ss; }
+
+function renderProg(){
+  const cur=plan[idx];
+  $("progBar").innerHTML = workout.map(function(_,i){
+    let cls="seg";
+    if(cur.k==="work"&&cur.z===i) cls+=" cur";
+    else if(cur.k==="rest"&&cur.z===i) cls+=" cur resting";
+    else {
+      const wi=plan.findIndex(function(p){return p.k==="work"&&p.z===i});
+      if(wi<idx) cls+=" done";
+    }
+    return '<div class="'+cls+'"></div>';
+  }).join("");
+}
+function exBig(z){
+  return z.exs.map(function(e){
+    return '<div class="ex-big"><div class="exrow"><div>'+e.n+'</div><div class="reps">'+prescribe(e.r)+lastLoadHint(e)+'</div></div>'
+      +'<div class="cue">'+(e.i||'')+'</div></div>';
+  }).join("");
+}
+function renderPhase(){
+  const cur=plan[idx];
+  const st=$("status"), zn=$("zoneName"), ex=$("exNow"), nu=$("nextUp");
+  if(cur.k==="cool"){
+    const s=cooldown[cur.c];
+    st.textContent="Cooldown"; st.className="resting";
+    zn.innerHTML="Stretch "+(cur.c+1)+" of "+cooldown.length+" \u2014 "+s.n;
+    ex.innerHTML='<div class="ex-big"><div class="exrow"><div>'+s.n+'</div><div class="reps">'+s.r+'</div></div><div class="cue">'+s.i+'</div></div>';
+    nu.innerHTML = cur.c<cooldown.length-1 ? 'Next: <b>'+cooldown[cur.c+1].n+'</b>' : 'Last stretch \u2014 breathe it out.';
+  } else if(cur.k==="warm"){
+    const w=WARMUP[cur.w];
+    st.textContent="Warmup"; st.className="warm";
+    zn.innerHTML="Warmup "+(cur.w+1)+" of "+WARMUP.length+" — "+w.t;
+    ex.innerHTML=exBig(w);
+    nu.innerHTML = cur.w<WARMUP.length-1 ? 'Next: <b>'+WARMUP[cur.w+1].t+'</b>' : 'Next: <b>Zone 1</b>';
+  } else if(cur.k==="prep"){
+    st.textContent="Get Ready"; st.className="working";
+    zn.innerHTML='<span>Up first:</span> Z1 \u2014 '+workout[0].t;
+    ex.innerHTML=exBig(workout[0]);
+    nu.innerHTML="";
+  } else if(cur.k==="work"){
+    const z=workout[cur.z];
+    st.textContent="Work"; st.className="working";
+    zn.innerHTML="Zone "+(cur.z+1)+" of 6 \u2014 "+z.t;
+    ex.innerHTML=exBig(z);
+    nu.innerHTML = cur.z<5 ? 'Next: <b>Z'+(cur.z+2)+' \u2014 '+workout[cur.z+1].t+'</b>' : 'Last zone \u2014 empty the tank.';
+  } else {
+    const z=workout[cur.z];
+    st.textContent="Rest"; st.className="resting";
+    zn.innerHTML='<span>Breathe. Next:</span> Z'+(cur.z+1)+' \u2014 '+z.t;
+    ex.innerHTML=exBig(z);
+    nu.innerHTML="";
+  }
+  renderProg();
+}
+function announce(){
+  const cur=plan[idx];
+  if(cur.k==="cool"){ beep(440,.25); }
+  else if(cur.k==="warm"){ beep(550,.25); }
+  else if(cur.k==="prep"){ beep(550,.2); }
+  else if(cur.k==="work"){ beep(660,.3); }
+  else { beep(440,.3); }
+}
+function startPhase(){
+  remain=plan[idx].len; endAt=Date.now()+remain*1000; lastWhole=-1;
+  announce(); renderPhase();
+}
+function loop(){
+  if(paused) return;
+  remain=Math.max(0,(endAt-Date.now())/1000);
+  const w=Math.ceil(remain);
+  if(w!==lastWhole){
+    lastWhole=w;
+    $("clock").textContent=fmt(w);
+    const cur=plan[idx];
+    if(cur.k==="work"||cur.k==="rest"){
+      const seg=document.querySelector(".seg.cur");
+      if(seg) seg.style.setProperty("--p",(1-remain/cur.len).toFixed(3));
+    }
+  }
+  if(remain<=0) next();
+}
+function next(){
+  idx++;
+  if(idx>=plan.length){ finish(); return; }
+  startPhase();
+}
+let sess = {rpe:0, loads:{}};
+function buildLogUI(){
+  var fams=[], seen={};
+  workout.forEach(function(z){ z.exs.forEach(function(e){
+    var f=famFor(e); if(f && !seen[f]){ seen[f]=1; fams.push(f); }
+  });});
+  sess = {rpe:0, loads:{}};
+  fams.forEach(function(f){ sess.loads[f] = parseInt(loads[f]||0,10)||0; });
+  var out='';
+  if(fams.length){
+    out += '<div class="loghead">Loads Used Today (lb)</div>';
+    out += fams.map(function(f){
+      return '<div class="logrow"><div class="fam">'+FAM[f].label+'</div>'
+        +'<div class="stepper"><button class="step-btn" data-f="'+f+'" data-d="-5">\u2212</button>'
+        +'<div class="val" id="val-'+f+'">'+(sess.loads[f]||'\u2014')+'</div>'
+        +'<button class="step-btn" data-f="'+f+'" data-d="5">+</button></div></div>';
+    }).join('');
+  }
+  out += '<div class="loghead">How Hard? (1 easy \u2013 5 brutal)</div><div class="rpe-chips">'
+    + [1,2,3,4,5].map(function(n){return '<button class="chip" data-rpe="'+n+'">'+n+'</button>';}).join('')
+    + '</div>';
+  document.getElementById("logUI").innerHTML = out;
+}
+document.getElementById("logUI").addEventListener("click",function(e){
+  var s=e.target.closest(".step-btn");
+  if(s){
+    var f=s.dataset.f, d=parseInt(s.dataset.d,10);
+    sess.loads[f]=Math.max(0,(sess.loads[f]||0)+d);
+    document.getElementById("val-"+f).textContent = sess.loads[f]||"\u2014";
+    return;
+  }
+  var c=e.target.closest(".chip");
+  if(c && c.dataset.rpe){
+    sess.rpe=parseInt(c.dataset.rpe,10);
+    document.querySelectorAll(".rpe-chips .chip").forEach(function(x){
+      var on = x.dataset.rpe==String(sess.rpe);
+      x.className = "chip"+(on?" sel":"");
+      x.style.borderColor = on ? "var(--work)" : "";
+      x.style.color = on ? "var(--work)" : "";
+    });
+  }
+});
+function finish(){
+  running=false; clearInterval(tick);
+  try{ if(lock) lock.release(); }catch(e){}
+  beep(660,.2); beep(880,.2,.25); beep(1100,.35,.5);
+  const p=phase(week);
+  $("doneCopy").innerHTML='<b>'+MODES[mode].label+'</b> \u00b7 '+p.name+'<br>Sweat achieved. Log it while you towel off.';
+  buildLogUI();
+  show("done");
+}
+$("startBtn").onclick=function(){
+  buildPlan(); idx=0; running=true; paused=false;
+  ac();
+  wake();
+  show("workout"); startPhase();
+  clearInterval(tick); tick=setInterval(loop,200);
+};
+$("pauseBtn").onclick=function(){
+  paused=!paused;
+  if(!paused){ endAt=Date.now()+remain*1000; }
+  $("pauseBtn").textContent=paused?"Resume":"Pause";
+  if(paused){ $("status").textContent="Paused"; }
+  else { const kk=plan[idx].k; $("status").textContent = kk==="rest"?"Rest":(kk==="prep"?"Get Ready":(kk==="warm"?"Warmup":(kk==="cool"?"Cooldown":"Work"))); }
+};
+$("skipBtn").onclick=function(){ if(running) next(); };
+let endArmed=false, endTimer=null;
+$("endBtn").onclick=function(){
+  if(!endArmed){
+    endArmed=true; $("endBtn").textContent="Sure?";
+    endTimer=setTimeout(function(){ endArmed=false; $("endBtn").textContent="End"; },3000);
+    return;
+  }
+  clearTimeout(endTimer); endArmed=false; $("endBtn").textContent="End";
+  running=false; clearInterval(tick);
+  try{ if(lock) lock.release(); }catch(e){}
+  show("setup");
+};
+$("logBtn").onclick=function(){
+  for(var f in sess.loads){ if(sess.loads[f]>0) loads[f]=sess.loads[f]; }
+  store.set("loads",loads);
+  history.push({d:new Date().toISOString().slice(0,10), mode:mode, week:week, rpe:sess.rpe, loads:JSON.parse(JSON.stringify(sess.loads))});
+  if(history.length>100) history=history.slice(-100);
+  store.set("hist",history);
+  renderSetup(); show("setup");
+};
+$("againBtn").onclick=function(){ renderSetup(); show("setup"); };
+
+$("exportBtn").onclick=function(){
+  var lines=["FRIED CIRCUIT \u2014 TRAINING LOG",""];
+  var anchors=Object.keys(FAM).filter(function(f){return loads[f];})
+    .map(function(f){return FAM[f].label+": "+loads[f]+" lb";});
+  lines.push("Current anchor loads: "+(anchors.length?anchors.join("  \u00b7  "):"none logged yet"),"");
+  history.slice().reverse().forEach(function(h){
+    var ls=Object.keys(h.loads).filter(function(f){return h.loads[f]>0;})
+      .map(function(f){return FAM[f].label+" "+h.loads[f];}).join(", ");
+    lines.push(h.d+" \u00b7 Week "+h.week+" \u00b7 "+(MODES[h.mode]?MODES[h.mode].label:h.mode)+" \u00b7 RPE "+(h.rpe||"\u2014")+(ls?" \u00b7 "+ls:""));
+  });
+  if(!history.length) lines.push("No sessions logged yet.");
+  var txt=lines.join("\n");
+  var done=function(ok){ $("exportBtn").textContent = ok?"Copied to Clipboard \u2713":"Copy Failed \u2014 Try on Hosted Site"; setTimeout(function(){$("exportBtn").textContent="Export Training Log";},2500); };
+  try{ navigator.clipboard.writeText(txt).then(function(){done(true)},function(){done(false)}); }
+  catch(e){ done(false); }
+};
+renderSetup();
+</script>
+</body>
+</html>
