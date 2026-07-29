@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#12151C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Circuit">
+<meta name="apple-mobile-web-app-title" content="Dead Weight Training">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>Circuit</title>
+<title>Dead Weight Training</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#12151C;
@@ -131,6 +131,53 @@
   .sound-toggle{position:fixed;top:14px;right:14px;font-size:20px;background:var(--panel);border-radius:10px;width:42px;height:42px;z-index:5}
   .note{font-size:12.5px;color:var(--dim);text-align:center;margin-top:10px}
 </style>
+
+<style>
+  :root{
+    --ink:#0A0808; --panel:#161112; --panel-2:#211719;
+    --bone:#EDEBE6; --dim:#8d8681;
+    --work:#F04330; --work-deep:#b02c1e;
+    --rest:#C8CDD2; --ok:#B9B4AD;
+    --danger:#F04330; --radius:0;
+    --stripe:repeating-linear-gradient(-45deg,var(--work) 0 10px,var(--ink) 10px 20px);
+  }
+  body{font-family:'JetBrains Mono',monospace;background:
+    radial-gradient(1200px 500px at -10% -10%, rgba(240,67,48,.14), transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, rgba(240,67,48,.10), transparent 60%), var(--ink);}
+  h1{font-family:'Archivo Black';letter-spacing:.02em;font-size:24px;line-height:1.1;
+    text-shadow:0 0 5px rgba(255,255,255,.28);}
+  .disp,#clock,#status,#zoneName,.zone-title,#weekNum,.val,.btn{font-family:'Archivo Black'!important;font-weight:400!important}
+  .tag,.lbl,.note,.phase,.chip,.mode small,.reps,.cue,#nextUp,.done-copy{font-family:'JetBrains Mono',monospace;letter-spacing:.08em}
+  .lbl{color:var(--dim)}
+  .lbl .num{color:var(--work);margin-right:10px}
+  .chip,.mode,.step-btn,.reroll,.ex-big,.logrow,.seg,.sound-toggle,.card,.zone-card,.btn{border-radius:0!important}
+  .chip{border:1px solid #3a3236;color:var(--dim);text-transform:uppercase;font-size:12px;letter-spacing:.14em;background:transparent}
+  .chip.sel{background:var(--work);color:var(--ink);border-color:var(--work);font-weight:700}
+  .mode{border:1px solid #3a3236;background:transparent}
+  .mode.sel{border-color:var(--work);background:rgba(240,67,48,.10)}
+  .btn{letter-spacing:.12em}
+  .btn.ghost{background:transparent;border:1px solid #3a3236}
+  .btn.danger{border-radius:0}
+  #status.working{color:var(--work)}
+  #status.resting{color:var(--rest)}
+  #status.warm{color:var(--ok)}
+  .seg.cur::after{background:var(--work)}
+  .seg.cur.resting::after{background:var(--rest)}
+  #sessLeft{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.22em;margin:-2px 0 4px;min-height:18px}
+  .sess{color:var(--dim);font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-top:6px}
+  .durchips .chip{min-width:64px;text-align:center}
+  .recitem{display:flex;gap:12px;align-items:flex-start;background:var(--panel);padding:12px 14px;margin-bottom:8px;border:1px solid #241c1e}
+  .recitem.off{opacity:.35}
+  .recbox{min-width:26px;height:26px;border:1px solid var(--work);display:flex;align-items:center;justify-content:center;color:var(--work);font-weight:700;cursor:pointer;margin-top:2px}
+  .recitem .meta{flex:1;text-align:left}
+  .recitem .meta b{font-family:'JetBrains Mono';font-weight:700;letter-spacing:.06em}
+  .recitem .meta small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .rec-sec{font-family:'JetBrains Mono';font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--work);margin:16px 0 8px;font-size:12px}
+  .proto{border:1px solid #3a3236;background:var(--panel);padding:12px 14px;margin-bottom:8px;text-align:left;display:block;width:100%}
+  .proto.sel{border-color:var(--work);background:rgba(240,67,48,.10)}
+  .proto b{font-family:'JetBrains Mono';font-weight:700;letter-spacing:.06em}
+  .proto small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+</style>
 </head>
 <body>
 <button class="sound-toggle" id="soundBtn" aria-label="Toggle sound">🔊</button>
@@ -140,34 +187,34 @@
   <section class="screen on" id="setup">
     <header>
       <div class="slate"></div>
-      <h1>Fried Circuit</h1>
-      <div class="tag">v11 · blocks · run first / row last · smart cooldown · clean reps</div>
+      <h1>DEAD WEIGHT TRAINING</h1>
+      
     </header>
 
     <div class="card">
-      <div class="lbl">Today's Session</div>
+      <div class="lbl"><span class="num">01</span>SESSION</div>
       <div class="modes" id="modes"></div>
     </div>
 
     <div class="card">
-      <div class="lbl">Equipment On Deck</div>
+      <div class="lbl"><span class="num">02</span>EQUIPMENT ON DECK</div>
       <div class="chips" id="chips"></div>
     </div>
 
     <div class="card">
-      <div class="lbl">Warmup &amp; Cooldown</div>
+      <div class="lbl"><span class="num">03</span>WARMUP &amp; COOLDOWN</div>
       <div class="chips" id="warmChip"></div>
     </div>
 
     <div class="card">
-      <div class="lbl">Go Light On (optional)</div>
+      <div class="lbl"><span class="num">04</span>GO LIGHT ON</div>
       <div class="chips" id="lightChips"></div>
     </div>
 
     <div class="card">
       <div class="weekrow">
         <div>
-          <div class="lbl" style="margin-bottom:2px">Training Week</div>
+          <div class="lbl" style="margin-bottom:2px"><span class="num">05</span>TRAINING WEEK</div>
           <div class="phase" id="phaseTxt"></div>
         </div>
         <div class="stepper">
@@ -199,12 +246,48 @@
     <button class="btn ghost" id="backBtn" style="margin-top:10px">&larr; Setup</button>
   </section>
 
+  <!-- RECOVERY MENU -->
+  <section class="screen" id="recmenu">
+    <header>
+      <div class="slate"></div>
+      <h1 style="font-size:22px">RECOVERY DAY</h1>
+      <div class="tag">Full menu below — tap × to drop anything today. One at a time, guided.</div>
+    </header>
+    <div id="recList"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="recBack">← Setup</button>
+      <button class="btn" id="recStart">Start</button>
+    </div>
+  </section>
+
+  <!-- BIKE MENU -->
+  <section class="screen" id="bikemenu">
+    <header>
+      <div class="slate"></div>
+      <h1 style="font-size:22px">BIKE SPRINTS</h1>
+      <div class="tag">Pick a length and a protocol. Warmup spin is built in (5:00 under 30 min, 10:00 at 30+).</div>
+    </header>
+    <div class="card">
+      <div class="lbl"><span class="num">01</span>DURATION</div>
+      <div class="chips durchips" id="bikeDur"></div>
+    </div>
+    <div class="card">
+      <div class="lbl"><span class="num">02</span>PROTOCOL</div>
+      <div id="bikeProtos"></div>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <button class="btn ghost" id="bikeBack">← Setup</button>
+      <button class="btn" id="bikeStart">Start</button>
+    </div>
+  </section>
+
   <!-- WORKOUT -->
   <section class="screen" id="workout">
     <div>
       <div class="prog" id="progBar"></div>
       <div id="status" class="working">Get Ready</div>
       <div id="clock">0:10</div>
+      <div id="sessLeft"></div>
       <div id="zoneName"></div>
       <div class="exlist" id="exNow"></div>
       <div id="nextUp"></div>
@@ -677,15 +760,19 @@ function renderSetup(){
   $("modes").innerHTML = Object.entries(MODES).map(function(pair){
     const k=pair[0], m=pair[1];
     return '<button class="mode '+(k===mode?'sel':'')+'" data-m="'+k+'">'+m.label+'<small>'+m.sub+'</small></button>';
-  }).join("");
+  }).join("")
+  + '<button class="mode '+(mode==='recovery'?'sel':'')+'" data-m="recovery">Recovery Day<small>Sunday flavor \u2014 bike, mobilize, floss, roll. Cull the menu day-of.</small></button>'
+  + '<button class="mode '+(mode==='bike'?'sel':'')+'" data-m="bike">Bike Sprints<small>Steady-state bike interval session \u2014 pick length and protocol.</small></button>';
   $("chips").innerHTML = EQUIP.map(function(e){
     return '<button class="chip '+(equipState[e.k]?'sel':'')+'" data-e="'+e.k+'">'+e.label+'</button>';
   }).join("");
-  $("warmChip").innerHTML = '<button class="chip '+(warmOn?'sel':'')+'" id="warmToggle" '+(warmOn?'style="border-color:var(--ok);color:var(--ok)"':'')+'>Guided warmup · ~7:00</button>';
+  $("warmChip").innerHTML = '<button class="chip '+(warmOn?'sel':'')+'" id="warmToggle">Guided warmup · ~7:00</button>'
+    + '<button class="chip '+(coolOn?'sel':'')+'" id="coolToggle">Guided cooldown \u00b7 ~4:30</button>';
   document.getElementById("warmToggle").onclick=function(){ warmOn=!warmOn; store.set("warm",warmOn); renderSetup(); };
+  document.getElementById("coolToggle").onclick=function(){ coolOn=!coolOn; store.set("cool",coolOn); renderSetup(); };
   $("lightChips").innerHTML = Object.entries(AVOID).map(function(pair){
     const k=pair[0], a=pair[1];
-    return '<button class="chip '+(lightState[k]?'sel':'')+'" data-l="'+k+'" '+(lightState[k]?'style="border-color:var(--rest);color:var(--rest)"':'')+'>'+a.label+'</button>';
+    return '<button class="chip '+(lightState[k]?'sel':'')+'" data-l="'+k+'">'+a.label+'</button>';
   }).join("");
   $("weekNum").textContent = week;
   const p = phase(week);
@@ -736,6 +823,8 @@ $("pvZones").addEventListener("click",function(e){
 function show(id){ document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")}); $(id).classList.add("on"); window.scrollTo(0,0); }
 
 $("genBtn").onclick=function(){
+  if(mode==='recovery'){ renderRecMenu(); show('recmenu'); return; }
+  if(mode==='bike'){ renderBikeMenu(); show('bikemenu'); return; }
   workout = rehydrate(store.get("block_"+mode, null));
   if(!workout){ generate(); saveBlock(); }
   renderPreview(); show("preview");
@@ -745,6 +834,66 @@ $("backBtn").onclick=function(){ show("setup"); };
 
 /* workout engine: prep(10) -> [work(300) rest(60)] x6, no rest after Z6 */
 const WORK=300, REST=60, PREP=10, COOL=45;
+let sessionType='zones';
+const REC = [
+ {t:"Steady State", items:[
+  {n:"Steady State Bike", r:"30:00", len:1800, i:"Easy, conversational pace on the stationary bike \u2014 around 80\u201390 rpm, effort you could hold while breathing through your nose. This is flush-the-system riding, not training: it raises tissue temperature and blood flow so everything after it works better. Zone out, spin smooth."}]},
+ {t:"Dynamic Stretch", items:[
+  {n:"Ankle Rolls", r:"5x each direction", len:0, i:"Standing on one leg or seated, lift a foot and trace big slow circles from the ankle joint \u2014 five one way, five the other, both feet. Move through the full available range, especially the corners that feel sticky."},
+  {n:"Runner's Circles", r:"10x each direction", len:0, i:"Set up in a runner's lunge \u2014 back leg long, front foot planted, hands framing the front foot or on the knee. Keeping everything else quiet, move the hips in slow, deliberate circles: forward, out, back, and around. Not a bounce, not a static hold \u2014 a continuous orbit that works the hip through every corner of the lunge. Ten circles each direction, then switch legs."},
+  {n:"Runner's Bounce to Hamstring Stretch", r:"10x", len:0, i:"Stagger your stance, front leg straight with the heel down and toes up, hips hinged back. Gently bounce into the hamstring stretch and back off \u2014 small, springy pulses, never a violent yank. Ten pulses, then switch legs. Wakes the hamstrings up without picking a fight with them."},
+  {n:"Wrist Stretch", r:"5x front/back, left/right", len:0, i:"In tabletop on hands and knees, place the palms flat and shift your weight in each direction to stretch the wrists: fingers forward and lean forward; fingers toward the knees and lean back; then point the fingers out to each side and lean into it. Five slow leans per direction. The floor and your bodyweight do the stretching \u2014 you just steer."},
+  {n:"Open Book", r:"10x per side", len:0, i:"Lie on your side with knees stacked and bent at ninety degrees, arms extended together in front. Keeping the knees glued down, sweep the top arm up and open across your body like a book cover, following it with your gaze, until the chest faces the ceiling. Return slowly. Ten per side \u2014 one of the best thoracic rotations there is."},
+  {n:"Thoracic Reach", r:"20x (10 per side)", len:0, i:"On all fours, place one hand behind your head. Rotate that elbow down toward the opposite wrist, then open it up toward the ceiling as far as your mid-back allows, eyes following. The hips stay square \u2014 all the turning comes from the thoracic spine."},
+  {n:"Cheerleader", r:"10x", len:0, i:"Standing tall: sweep both arms from your hips out and overhead into a big V, then pull the elbows down into a W while squeezing the shoulder blades, then press back up. Ten smooth cycles. A shoulder-blade wake-up call disguised as a routine."},
+  {n:"Furniture Slides", r:"20x", len:0, i:"Forearms on a table, counter, or bench, feet stepped back. Hinge your hips back and let your chest sink toward the floor as your arms slide forward, feeling the lats and mid-back lengthen; slide back in and repeat. Twenty slow reps \u2014 the furniture does half the work, hence the name."},
+  {n:"Cat Cow", r:"20x", len:0, i:"On all fours: exhale and round the whole spine up toward the ceiling, tucking tail and chin; inhale and reverse, dipping the belly and lifting the gaze. One breath per direction, twenty total. Move segment by segment rather than as one stiff plank."},
+  {n:"Neck Rolls", r:"20x each direction", len:0, i:"Slow, gentle half-circles: drop the chin and roll one ear toward a shoulder, sweep down through the front, and up the other side. Keep it light in the back half \u2014 no cranking the head backward. Twenty easy passes each way, letting the neck release the week."}]},
+ {t:"Banded", items:[
+  {n:"Banded Ankle Distraction", r:"1:00 (30s per side)", len:60, i:"Loop the band low around the front of your ankle, right at the joint line, with tension pulling back behind you. In a half-kneel with that foot forward, drive the knee out over the toes while the band pulls the joint into a better position. Oscillate in and out of the end range. Thirty seconds per side \u2014 this is where stiff ankles go to get freed."},
+  {n:"Posterior Chain Floss", r:"2:00 (1:00 per side)", len:120, i:"Anchor the band low, loop it around one foot, and lie back or hinge so the band pulls tension through the leg. Straighten and bend the knee repeatedly \u2014 flossing the hamstring and calf tissue under load \u2014 while hunting the tightest angles. A minute per leg, breathing through the uncomfortable parts."},
+  {n:"IT Band Stretch (banded)", r:"1:00 (30s per side)", len:60, i:"Lie on your back with the band around one foot, leg up. Keeping the leg fairly straight, guide it across your body toward the opposite side until the outside of the thigh and hip pull taut. Hold and breathe, easing deeper on the exhale. Thirty seconds each leg."},
+  {n:"Lateral Distracted Hip Capsule Rotation", r:"2:00 (1:00 per side)", len:120, i:"Band high around one thigh, at the hip crease, with tension pulling sideways away from your body. On all fours, work that knee through slow rotations and rock back toward your heels while the band decompresses the hip capsule. A minute per hip \u2014 this is deep joint-capsule work, so move slowly and let the band do the pulling."}]},
+ {t:"Static Stretch", items:[
+  {n:"Calf Stretch", r:"1:00 (30s per side)", len:60, i:"Hands on a wall, one leg stepped back with the heel pressed down and knee straight \u2014 thirty seconds. Then soften that back knee slightly to move the stretch lower toward the ankle for the last beats. Switch legs at halfway."},
+  {n:"Hamstring Stretch", r:"2:00 (1:00 per side)", len:120, i:"Seated or lying with a strap or band around one foot, leg long. Hinge from the hips (or draw the leg toward you) with a flat back until the hamstring lengthens firmly but kindly. A full minute per side \u2014 settle in, breathe slow, and let the tissue give up on its own schedule."},
+  {n:"Couch Stretch", r:"2:00 (1:00 per side)", len:120, i:"Back foot up against a wall or on the couch, shin vertical, that knee in the corner where floor meets wall; the other foot planted in front. Squeeze the glute of the back leg and rise gradually toward upright \u2014 the quad and hip flexor will negotiate loudly. One minute per side. The king of hip-flexor stretches; keep the ribs down and never force the low back into an arch."},
+  {n:"Straddle", r:"1:00", len:60, i:"Sit with legs spread wide, toes pointing up, and walk your hands forward with a long flat spine until the inner thighs and hamstrings engage. Stay at the honest edge and breathe \u2014 no rounding to fake depth."},
+  {n:"V-Sit Reach", r:"1:00 (20s center/left/right)", len:60, i:"From the same straddle, reach straight forward for twenty seconds, then walk the hands over one leg for twenty, then the other. Chest leads, spine long. Three directions, one minute total."},
+  {n:"Cow Face Arms", r:"1:00 (30s per side)", len:60, i:"Reach one arm overhead and drop the hand behind your neck; sweep the other behind your lower back and reach up. Try to hook fingers (use a strap or band as the bridge if they don't meet). Thirty seconds, then swap the arms \u2014 the tight side will identify itself immediately."},
+  {n:"Lateral Hip Opener", r:"1:00 (30s per side)", len:60, i:"Seated, cross one ankle over the opposite knee in a figure four, sit tall, and hinge your chest toward the shin until the outer hip lights up. Keep the crossed foot flexed to protect the knee. Thirty seconds each side."},
+  {n:"Tricep Cross", r:"1:00 (30s per side)", len:60, i:"Reach one arm overhead, drop the hand between the shoulder blades, and use the other hand on the elbow to gently deepen \u2014 then add a small lean away to bring the lat into it. Ribs stay down. Thirty seconds per arm."},
+{n:"Frog Stretch", r:"1:30", len:90, i:"On hands and knees, spread the knees as wide as they'll comfortably go, feet in line with the knees, ankles flexed. Rock the hips slowly back toward your heels until the inner thighs draw taut, then ease forward, breathing into each pass. Ninety seconds of patient rocking \u2014 the adductor opener the rest of the menu doesn't reach."},
+  {n:"Doorway Pec Stretch", r:"1:30", len:90, i:"Forearms on either side of a doorway (or one side at a time on a rack upright), elbows at shoulder height. Step one foot through and let the chest ease forward until the pecs and front shoulders open. Vary the elbow height slightly through the 90 seconds to hit different fibers of the chest."},
+  {n:"Thoracic Twist", r:"1:00 (30s per side)", len:60, i:"Seated cross-legged or on a chair, sit tall, and rotate your torso to one side, using a hand on the knee for gentle leverage \u2014 turning from the mid-back, not yanking from the arms. Grow taller on each inhale, turn a touch further on each exhale. Thirty seconds per side."}]},
+ {t:"Roll Out", items:[
+  {n:"Calf Roll", r:"1:00", len:60, i:"Calf on the roller, hands behind you for support. Roll slowly from the ankle to below the knee, pausing on tender spots and pointing/flexing the foot there. Cross the other leg on top for more pressure. Split the minute between both calves."},
+  {n:"Lacrosse Ball Outside-Knee Smash", r:"2:00 (1:00 per side)", len:120, i:"Lie on your side with the lacrosse ball just above the outside of the knee \u2014 in the gap where the IT band meets the hamstring and quad. Settle weight onto it, then slowly bend and straighten the knee to floss the tissue under the ball. Hunt around the area. It will be loud; breathe through it. A minute per leg."},
+  {n:"Quad Roll", r:"2:00 (1:00 per side)", len:120, i:"Face down with a thigh on the roller, forearms supporting you. Roll slowly from above the knee to below the hip, pausing on the hot spots and bending the knee a few times at each one. A minute per leg, breathing rather than bracing."},
+  {n:"Suprapatellar Smash + Floss", r:"1:00 (30s per side)", len:60, i:"Ball placed just above the kneecap, face down, weight settled onto it. Slowly bend and straighten the knee, flossing the quad tendon and lower quad under the ball. Thirty seconds per knee \u2014 small area, big payoff for cranky knees."},
+  {n:"Glute Smash + Floss", r:"1:00 (30s per side)", len:60, i:"Sit on the ball with it deep in one glute, that ankle crossed over the opposite knee. Lean into the tender spots and slowly rock and rotate the leg to floss the deep rotators. Thirty seconds each side \u2014 the swings and carries all live here."},
+  {n:"Gut Smash", r:"1:00", len:60, i:"Lie face down with the ball (or a soft roller) in the belly between the hip bone and ribs, off to one side. Settle your weight over it and take slow, deep breaths, letting the abdominal wall relax around the pressure. Shift positions gently. Strange, deeply effective, and best done unhurried."},
+  {n:"Wall Banded Stretch", r:"15x", len:0, i:"Anchor the band overhead, face the wall, and hold the band with arms extended up the wall. Slide the arms overhead against the wall and band tension, then draw them back down \u2014 keeping the ribs down and low back quiet. Fifteen slow reps to finish opening the shoulders."},
+  {n:"Blue Angel", r:"10x", len:0, i:"Back flat against the wall, feet a step out, arms in a goalpost with the backs of the hands touching the wall. Slide the arms up toward overhead and back down, keeping hands, elbows, and low back in contact the whole way \u2014 the wall referees every rep. Ten slow angels."},
+{n:"Plantar Foot Roll", r:"1:00 (30s per side)", len:60, i:"Standing, place the lacrosse ball under one bare or socked foot and roll slowly from heel to toes, pausing on the tender spots with as much weight as you can breathe through. Work the arch, the heel edge, and the ball of the foot. Thirty seconds per foot \u2014 the foundation tissue everything else stands on."},
+  {n:"Thoracic Extension Over Roller", r:"1:00", len:60, i:"Lie back with the foam roller horizontal across your mid-back, hands supporting your head, hips on the floor. Gently extend your upper back over the roller \u2014 a small backbend hinging right at the roller line \u2014 then sit up slightly, move the roller an inch, and repeat at three or four heights along the mid-back. Extension is the counter to every plank, press, and screen of the week; keep the low back quiet and let the mid-back do the bending."},
+  {n:"QL Side Stretch", r:"1:00 (30s per side)", len:60, i:"Standing, reach one arm overhead and side-bend away, pushing the same-side hip out gently \u2014 the stretch should land in the deep flank between ribs and pelvis. Breathe long into that side. Thirty seconds each way, easy amplitude \u2014 this tissue guards the lower back, so invite it to release rather than forcing it."},
+  {n:"Upper Trap Ball Smash", r:"1:00 (30s per side)", len:60, i:"Pin the lacrosse ball between the top of one shoulder \u2014 the meat of the upper trap \u2014 and a wall. Lean in and roll in small, slow circles, pausing on hot spots and letting the arm dangle or slowly raise and lower to floss. Thirty seconds per side. Rack holds, carries, and marches all bill this tissue; recovery day pays it."},
+  {n:"Overhead Armpit Smash", r:"1:00 (30s per side)", len:60, i:"Lie on your side with the ball tucked into the armpit \u2014 into the lat and the tissue behind the shoulder \u2014 arm extended overhead. Settle onto it, then slowly rotate the arm thumb-up and thumb-down to floss. Thirty seconds per side; this unlocks overhead pressing more than any shoulder stretch."}]},
+{t:"Down-Regulate", items:[
+  {n:"Legs Up the Wall + Slow Breathing", r:"2:00", len:120, i:"Lie on your back with your hips close to the wall and legs resting straight up it, arms relaxed at your sides. Close your eyes and breathe slowly \u2014 in through the nose for about four counts, out for about six \u2014 letting each exhale sink you heavier into the floor. Two minutes. This is the closing scene: it flips the nervous system from work mode to repair mode, which is the entire point of the day."}]},
+];
+const BIKE_PROTOCOLS = [
+ {n:"Tabata", d:"20s all-out / 10s off \u00d7 8, then 1:00 easy \u2014 repeat", i:"The classic researched protocol: eight rounds of 20 seconds at absolute max effort with only 10 seconds off, taxing both aerobic and anaerobic systems, then a minute of easy spinning before the next set. Do not pace the sprints \u2014 each one is its own race.", pattern:[[20,"hard","Sprint"],[10,"easy","Off"],[20,"hard","Sprint"],[10,"easy","Off"],[20,"hard","Sprint"],[10,"easy","Off"],[20,"hard","Sprint"],[10,"easy","Off"],[20,"hard","Sprint"],[10,"easy","Off"],[20,"hard","Sprint"],[10,"easy","Off"],[20,"hard","Sprint"],[10,"easy","Off"],[20,"hard","Sprint"],[10,"easy","Off"],[60,"easy","Recover"]]},
+ {n:"30/30s", d:"30s hard / 30s easy, continuous", i:"The Billat-style workhorse: 30 seconds at a hard (not all-out) effort, 30 seconds easy, on repeat. The short recoveries keep your heart rate parked high the whole session \u2014 huge aerobic bang for the format's simplicity.", pattern:[[30,"hard","Hard"],[30,"easy","Easy"]]},
+ {n:"Wingate Sprints", d:"30s ALL-OUT / 3:30 easy", i:"The sprint-interval-training gold standard: 30 seconds of genuinely maximal effort \u2014 everything you have \u2014 followed by three and a half minutes of easy spinning to actually recover. Quality over quantity; each sprint should feel like a complete event.", pattern:[[30,"hard","ALL-OUT"],[210,"easy","Recover"]]},
+ {n:"REHIT", d:"3:00 easy spin, then 20s max sprint \u2014 repeat", i:"Reduced-Exertion HIT, from the time-efficiency research: mostly relaxed spinning punctuated by rare 20-second maximal sprints. Deceptively easy on paper; those sprints ask for everything. The gentlest-feeling protocol here with an outsized fitness return.", pattern:[[180,"easy","Easy Spin"],[20,"hard","MAX Sprint"]]},
+ {n:"40/20s", d:"40s hard / 20s easy, continuous", i:"A grinding 2:1 work ratio: 40 seconds strong, 20 seconds easy, repeating. Longer work windows than Tabata mean you pace slightly below max \u2014 but the short rests stack fatigue round after round. A sweat monsoon.", pattern:[[40,"hard","Hard"],[20,"easy","Easy"]]},
+ {n:"60/60 Classic", d:"1:00 strong / 1:00 easy", i:"The timeless minute-on minute-off: one minute at a strong, uncomfortable-but-repeatable effort, one full minute easy. Simple to execute and easy to pace \u2014 the right choice when you want intervals without the sharp edges.", pattern:[[60,"hard","Strong"],[60,"easy","Easy"]]},
+ {n:"10-20-30", d:"30s easy / 20s moderate / 10s sprint, rolling", i:"The Copenhagen protocol: rolling one-minute blocks of 30 seconds easy, 20 seconds moderate, and a 10-second sprint. The intensity keeps arriving in small, survivable doses \u2014 famously effective and strangely fun.", pattern:[[30,"easy","Easy"],[20,"hard","Moderate"],[10,"hard","SPRINT"]]},
+ {n:"Sprint Pyramid", d:"15-30-45-60-45-30-15s hard, equal easy between", i:"Climb the pyramid and come back down: hard efforts of 15, 30, 45, 60, 45, 30, and 15 seconds, each followed by an equal easy spin. The changing durations train both sharp power and sustained grind in one arc.", pattern:[[15,"hard","Hard 15"],[15,"easy","Easy"],[30,"hard","Hard 30"],[30,"easy","Easy"],[45,"hard","Hard 45"],[45,"easy","Easy"],[60,"hard","Hard 60"],[60,"easy","Easy"],[45,"hard","Hard 45"],[45,"easy","Easy"],[30,"hard","Hard 30"],[30,"easy","Easy"],[15,"hard","Hard 15"],[15,"easy","Easy"]]},
+];
+let recState=[], bikeDur=store.get("bikedur",20), bikeProto=store.get("bikeproto",0);
 let cooldown=[];
 function pickCooldown(){
   const counts={};
@@ -780,6 +929,7 @@ function buildPlan(){
 function fmt(s){ const m=Math.floor(s/60), ss=Math.floor(s%60); return m+":"+(ss<10?"0":"")+ss; }
 
 function renderProg(){
+  if(sessionType!=='zones'){ $("progBar").innerHTML=''; return; }
   const cur=plan[idx];
   $("progBar").innerHTML = workout.map(function(_,i){
     let cls="seg";
@@ -801,7 +951,22 @@ function exBig(z){
 function renderPhase(){
   const cur=plan[idx];
   const st=$("status"), zn=$("zoneName"), ex=$("exNow"), nu=$("nextUp");
-  if(cur.k==="cool"){
+  if(cur.k==="rec"){
+    const it=cur.it;
+    st.textContent = cur.len===0 ? "Reps" : "Hold"; st.className="warm";
+    zn.innerHTML = cur.sec + " \u2014 " + (idx+1) + " of " + plan.length;
+    ex.innerHTML = '<div class="ex-big"><div class="exrow"><div>'+it.n+'</div><div class="reps">'+it.r+'</div></div><div class="cue">'+it.i+'</div></div>';
+    nu.innerHTML = idx<plan.length-1 ? 'Next: <b>'+plan[idx+1].it.n+'</b>' + (cur.len===0?' \u00b7 tap Skip when done':'') : (cur.len===0?'Tap Skip when done \u2014 last one.':'Last one \u2014 breathe.');
+  } else if(cur.k==="bwarm"||cur.k==="bwork"||cur.k==="brest"){
+    const p=cur.proto;
+    if(cur.k==="bwarm"){ st.textContent="Warmup Spin"; st.className="warm"; }
+    else if(cur.k==="bwork"){ st.textContent=cur.lbl; st.className="working"; }
+    else { st.textContent=cur.lbl; st.className="resting"; }
+    zn.innerHTML = p.n;
+    ex.innerHTML = '<div class="ex-big"><div class="exrow"><div>'+p.n+'</div><div class="reps">'+p.d+'</div></div><div class="cue">'+p.i+'</div></div>';
+    const nx=plan[idx+1];
+    nu.innerHTML = nx ? 'Next: <b>'+(nx.lbl||'Zone')+' '+fmt(nx.len)+'</b>' : 'Final interval \u2014 empty it.';
+  } else if(cur.k==="cool"){
     const s=cooldown[cur.c];
     st.textContent="Cooldown"; st.className="resting";
     zn.innerHTML="Stretch "+(cur.c+1)+" of "+cooldown.length+" \u2014 "+s.n;
@@ -835,7 +1000,10 @@ function renderPhase(){
 }
 function announce(){
   const cur=plan[idx];
-  if(cur.k==="cool"){ beep(440,.25); }
+  if(cur.k==="rec"){ beep(550,.2); }
+  else if(cur.k==="bwork"){ beep(660,.3); }
+  else if(cur.k==="bwarm"||cur.k==="brest"){ beep(440,.25); }
+  else if(cur.k==="cool"){ beep(440,.25); }
   else if(cur.k==="warm"){ beep(550,.25); }
   else if(cur.k==="prep"){ beep(550,.2); }
   else if(cur.k==="work"){ beep(660,.3); }
@@ -844,15 +1012,22 @@ function announce(){
 function startPhase(){
   remain=plan[idx].len; endAt=Date.now()+remain*1000; lastWhole=-1;
   announce(); renderPhase();
+  if(plan[idx].len===0){ $("clock").textContent="\u2014"; }
 }
 function loop(){
   if(paused) return;
+  if(plan[idx] && plan[idx].len===0) return;
   remain=Math.max(0,(endAt-Date.now())/1000);
   const w=Math.ceil(remain);
   if(w!==lastWhole){
     lastWhole=w;
     $("clock").textContent=fmt(w);
     const cur=plan[idx];
+    if(sessionType==='bike'){
+      let left=remain;
+      for(var pi=idx+1; pi<plan.length; pi++) left+=plan[pi].len;
+      $("sessLeft").textContent = fmt(Math.ceil(left)) + " LEFT";
+    } else { $("sessLeft").textContent=""; }
     if(cur.k==="work"||cur.k==="rest"){
       const seg=document.querySelector(".seg.cur");
       if(seg) seg.style.setProperty("--p",(1-remain/cur.len).toFixed(3));
@@ -868,7 +1043,8 @@ function next(){
 let sess = {rpe:0, loads:{}};
 function buildLogUI(){
   var fams=[], seen={};
-  workout.forEach(function(z){ z.exs.forEach(function(e){
+  const src = (sessionType==='zones' && workout) ? workout : [];
+  src.forEach(function(z){ z.exs.forEach(function(e){
     var f=famFor(e); if(f && !seen[f]){ seen[f]=1; fams.push(f); }
   });});
   sess = {rpe:0, loads:{}};
@@ -912,11 +1088,76 @@ function finish(){
   try{ if(lock) lock.release(); }catch(e){}
   beep(660,.2); beep(880,.2,.25); beep(1100,.35,.5);
   const p=phase(week);
-  $("doneCopy").innerHTML='<b>'+MODES[mode].label+'</b> \u00b7 '+p.name+'<br>Sweat achieved. Log it while you towel off.';
+  if(sessionType==='rec'){ $("doneCopy").innerHTML='<b>Recovery Day</b><br>Tissue serviced. The gains happen on days like this.'; }
+  else if(sessionType==='bike'){ $("doneCopy").innerHTML='<b>Bike Sprints \u00b7 '+BIKE_PROTOCOLS[bikeProto].n+' \u00b7 '+bikeDur+' min</b><br>Legs emptied. Log the effort.'; }
+  else { $("doneCopy").innerHTML='<b>'+MODES[mode].label+'</b> \u00b7 '+p.name+'<br>Sweat achieved. Log it while you towel off.'; }
   buildLogUI();
   show("done");
 }
+function renderRecMenu(){
+  if(!recState.length){
+    recState = REC.map(function(sec){ return sec.items.map(function(){ return true; }); });
+  }
+  $("recList").innerHTML = REC.map(function(sec,si){
+    return '<div class="rec-sec">'+sec.t+'</div>'+sec.items.map(function(it,ii){
+      const on = recState[si][ii];
+      return '<div class="recitem'+(on?'':' off')+'"><div class="recbox" data-s="'+si+'" data-i="'+ii+'">'+(on?'\u2713':'\u00d7')+'</div>'
+        +'<div class="meta"><b>'+it.n+'</b><small>'+it.r+'</small></div></div>';
+    }).join("");
+  }).join("");
+}
+$("recList") && $("recList").addEventListener("click",function(e){
+  const b=e.target.closest(".recbox"); if(!b) return;
+  recState[+b.dataset.s][+b.dataset.i] = !recState[+b.dataset.s][+b.dataset.i];
+  renderRecMenu();
+});
+$("recBack").onclick=function(){ show("setup"); };
+$("recStart").onclick=function(){
+  plan=[]; sessionType='rec';
+  REC.forEach(function(sec,si){ sec.items.forEach(function(it,ii){
+    if(recState[si][ii]) plan.push({k:"rec", len:it.len, sec:sec.t, it:it});
+  });});
+  if(!plan.length) return;
+  idx=0; running=true; paused=false; cooldown=[];
+  ac(); wake(); show("workout");
+  startPhase(); clearInterval(tick); tick=setInterval(loop,200);
+};
+
+function renderBikeMenu(){
+  $("bikeDur").innerHTML = [15,20,25,30,45].map(function(d){
+    return '<button class="chip '+(d===bikeDur?'sel':'')+'" data-d="'+d+'">'+d+' MIN</button>';
+  }).join("");
+  $("bikeProtos").innerHTML = BIKE_PROTOCOLS.map(function(p,i){
+    return '<button class="proto '+(i===bikeProto?'sel':'')+'" data-p="'+i+'"><b>'+p.n+'</b><small>'+p.d+'</small></button>';
+  }).join("");
+}
+$("bikeDur").addEventListener("click",function(e){
+  const b=e.target.closest(".chip"); if(!b) return;
+  bikeDur=+b.dataset.d; store.set("bikedur",bikeDur); renderBikeMenu();
+});
+$("bikeProtos").addEventListener("click",function(e){
+  const b=e.target.closest(".proto"); if(!b) return;
+  bikeProto=+b.dataset.p; store.set("bikeproto",bikeProto); renderBikeMenu();
+});
+$("bikeBack").onclick=function(){ show("setup"); };
+$("bikeStart").onclick=function(){
+  const total=bikeDur*60, warm=(bikeDur<30?300:600);
+  const proto=BIKE_PROTOCOLS[bikeProto];
+  plan=[{k:"bwarm",len:warm,proto:proto}]; sessionType='bike';
+  let t=total-warm, pi=0;
+  while(t>0){
+    const step=proto.pattern[pi % proto.pattern.length];
+    const len=Math.min(step[0], t);
+    plan.push({k:(step[1]==="hard"?"bwork":"brest"), len:len, lbl:step[2], proto:proto});
+    t-=len; pi++;
+  }
+  idx=0; running=true; paused=false; cooldown=[];
+  ac(); wake(); show("workout");
+  startPhase(); clearInterval(tick); tick=setInterval(loop,200);
+};
+
 $("startBtn").onclick=function(){
+  sessionType='zones';
   buildPlan(); idx=0; running=true; paused=false;
   ac();
   wake();
@@ -924,6 +1165,7 @@ $("startBtn").onclick=function(){
   clearInterval(tick); tick=setInterval(loop,200);
 };
 $("pauseBtn").onclick=function(){
+  if(plan[idx] && plan[idx].len===0) return;
   paused=!paused;
   if(!paused){ endAt=Date.now()+remain*1000; }
   $("pauseBtn").textContent=paused?"Resume":"Pause";
@@ -961,7 +1203,8 @@ $("exportBtn").onclick=function(){
   history.slice().reverse().forEach(function(h){
     var ls=Object.keys(h.loads).filter(function(f){return h.loads[f]>0;})
       .map(function(f){return FAM[f].label+" "+h.loads[f];}).join(", ");
-    lines.push(h.d+" \u00b7 Week "+h.week+" \u00b7 "+(MODES[h.mode]?MODES[h.mode].label:h.mode)+" \u00b7 RPE "+(h.rpe||"\u2014")+(ls?" \u00b7 "+ls:""));
+    const mlabel = MODES[h.mode] ? MODES[h.mode].label : (h.mode==='recovery'?'Recovery Day':(h.mode==='bike'?'Bike Sprints':h.mode));
+    lines.push(h.d+" \u00b7 Week "+h.week+" \u00b7 "+mlabel+" \u00b7 RPE "+(h.rpe||"\u2014")+(ls?" \u00b7 "+ls:""));
   });
   if(!history.length) lines.push("No sessions logged yet.");
   var txt=lines.join("\n");
