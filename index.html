@@ -608,7 +608,7 @@ const STRETCHES = [
  {n:"Forearm & Wrist Stretch", m:["grip"], r:"45s", i:"Kneel and place the palms flat on the floor, fingers pointing back toward your knees, and lean gently backward until the forearms lengthen. Then flip the hands and stretch the other way. Relief for everything the bells made your grip do."},
 ];
 function famFor(e){
-  if(!e.eq.some(function(q){return LOADED.indexOf(q)>=0;})) return null;
+  if(!e || !e.eq || !e.eq.some(function(q){return LOADED.indexOf(q)>=0;})) return null;
   for(var k in FAM){ if(FAM[k].rx.test(e.n)) return k; }
   return null;
 }
@@ -977,7 +977,7 @@ function renderPhase(){
     st.textContent="Warmup"; st.className="warm";
     zn.innerHTML="Warmup "+(cur.w+1)+" of "+WARMUP.length+" — "+w.t;
     ex.innerHTML=exBig(w);
-    nu.innerHTML = cur.w<WARMUP.length-1 ? 'Next: <b>'+WARMUP[cur.w+1].t+'</b>' : 'Next: <b>Zone 1</b>';
+    nu.innerHTML = (cur.w<WARMUP.length-1 ? 'Next: <b>'+WARMUP[cur.w+1].t+'</b>' : 'Next: <b>Zone 1</b>') + ' · fill the window — reps are pacing guides';
   } else if(cur.k==="prep"){
     st.textContent="Get Ready"; st.className="working";
     zn.innerHTML='<span>Up first:</span> Z1 \u2014 '+workout[0].t;
