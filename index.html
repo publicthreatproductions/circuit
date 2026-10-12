@@ -110,6 +110,8 @@
   .exlist .ex-big{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:17px;font-weight:600;text-align:left}
   .exlist .ex-big .exrow{display:flex;justify-content:space-between;gap:10px}
   .exlist .ex-big .reps{color:var(--dim);font-weight:400;font-size:13.5px;white-space:nowrap;padding-top:3px}
+  .exlist .ex-big{min-width:0;overflow-wrap:anywhere}
+  .exlist .ex-big .exrow .reps{white-space:normal;text-align:right;max-width:55%}
   .exlist .ex-big .cue{color:var(--dim);font-weight:400;font-size:13px;line-height:1.45;margin-top:6px}
   #nextUp{color:var(--dim);font-size:13.5px;min-height:20px}
   #nextUp b{color:var(--bone);font-weight:600}
@@ -513,7 +515,7 @@ const BANK = [
 const MODES = {
   upper: {
     label:"Upper + Hinge",
-    sub:"Tuesday flavor \u2014 back-forward upper body, core throughout",
+    sub:"Circuit only \u2014 back-forward upper body, core throughout",
     zones:[
       {t:"Hinge \u00b7 Pull \u00b7 Core", ps:["hinge","pull","core"]},
       {t:"Push \u00b7 Core \u00b7 Pull", ps:["push","core","pull"]},
@@ -525,7 +527,7 @@ const MODES = {
   },
   lower: {
     label:"Lower + Push/Pull",
-    sub:"Wednesday flavor \u2014 legs lead, back assists, core throughout",
+    sub:"Circuit only \u2014 legs lead, back assists, core throughout",
     zones:[
       {t:"Squat \u00b7 Pull \u00b7 Core", ps:["squat","pull","core"]},
       {t:"Hinge \u00b7 Push \u00b7 Core", ps:["hinge","push","core"]},
@@ -548,6 +550,246 @@ const MODES = {
     ]
   }
 };
+
+
+/* ===== GYM DAYS (added Sep 2026): heavy lifts -> core -> sweat finisher ===== */
+const NO_GO = /windmill|side bend|mountain climber|reverse crunch|skater|long jump|broad jump|bear crawl|crab walk|walking lunge/i;
+const GYM_EQ = ["kb","db","band","box","bw","roller","heavydb"];
+const LIFTS = [
+ /* squat */
+ {n:"Barbell Back Squat", p:"squat", r:"6–8", m:["quads","glutes"], i:"Bar on upper back, feet shoulder width. Brace hard, sit down between your heels to a depth that feels good on the knees, drive up through the whole foot. Leave 1–2 reps in the tank."},
+ {n:"Leg Press", p:"squat", r:"8–10", m:["quads","glutes"], i:"Feet mid-platform, shoulder width. Lower until hips just start to curl off the pad, press back up without locking the knees hard."},
+ {n:"Hack Squat", p:"squat", r:"8–10", m:["quads","glutes"], i:"Back flat on the pad, feet mid-platform. Controlled 2s descent to a comfortable depth, drive up through the heels."},
+ {n:"Heavy DB Goblet Squat", p:"squat", r:"8–10", m:["quads","glutes"], i:"Heaviest DB you can hold at your chest. Elbows inside knees at the bottom, chest proud, stand tall and squeeze the glutes."},
+ /* single leg */
+ {n:"DB Bulgarian Split Squat", p:"single", r:"8–10/side", m:["quads","glutes"], i:"Rear foot on a bench, DBs at your sides. Drop the back knee straight down, front shin fairly vertical, push through the front heel."},
+ {n:"DB Reverse Lunge", p:"single", r:"8–10/side", m:["quads","glutes"], i:"Step back into a lunge, back knee kisses the floor, drive through the front foot to return. Alternate or do all reps one side."},
+ {n:"DB Step-Up", p:"single", r:"8/side", m:["quads","glutes"], i:"Knee-height box. Whole foot on the box, drive up through that leg without pushing off the back foot. Lower slowly."},
+ {n:"Smith Machine Split Squat", p:"single", r:"8/side", m:["quads","glutes"], i:"Split stance under the bar. Lower the back knee toward the floor, stay tall, drive up through the front foot."},
+ /* hinge (no floor pulls) */
+ {n:"Barbell RDL", p:"hinge", r:"6–8", m:["hams","glutes","lowback"], i:"Start standing (pull from the rack, not the floor). Soft knees, push hips back, bar slides down the thighs until hamstrings are loaded, then drive hips forward to stand."},
+ {n:"Heavy DB RDL (gym)", p:"hinge", r:"8–10", m:["hams","glutes","lowback"], i:"DBs in front of thighs. Hips back, flat back, lower to mid-shin, squeeze the glutes to stand tall."},
+ {n:"Barbell Hip Thrust", p:"hinge", r:"8–10", m:["glutes","hams"], i:"Upper back on a bench, padded bar over hips. Chin tucked, drive hips up until torso is flat, pause 1s, lower under control."},
+ {n:"Cable Pull-Through", p:"hinge", r:"10–12", m:["glutes","hams"], i:"Rope on a low cable between your legs, facing away. Hinge back, then snap hips forward to stand. Glutes do the work, not the arms."},
+ /* leg accessory */
+ {n:"Lying Leg Curl", p:"legacc", r:"10–12", m:["hams"], i:"Pad just above the heels. Curl smoothly, squeeze 1s at the top, 3s on the way down."},
+ {n:"Leg Extension", p:"legacc", r:"12–15", m:["quads"], i:"Moderate weight, smooth tempo, pause at the top. Back off if the knees talk to you."},
+ {n:"Seated Leg Curl", p:"legacc", r:"10–12", m:["hams"], i:"Thigh pad snug. Curl down, squeeze, control the return."},
+ /* chest */
+ {n:"Barbell Bench Press", p:"flat", r:"6–8", m:["chest","triceps","shoulders"], i:"Shoulder blades pinched, feet planted. Lower to mid-chest with elbows ~45°, press up and slightly back. Use a spotter or safeties."},
+ {n:"DB Bench Press", p:"flat", r:"8–10", m:["chest","triceps","shoulders"], i:"DBs over the chest, lower wide and deep for a stretch, press together at the top."},
+ {n:"Machine Chest Press", p:"flat", r:"8–10", m:["chest","triceps","shoulders"], i:"Handles at mid-chest. Press out smoothly, 2s return, keep shoulders down."},
+ {n:"Incline DB Press", p:"incline", r:"8–10", m:["chest","shoulders","triceps"], i:"Bench at 30°. Lower DBs to upper chest, press up and in."},
+ {n:"Incline Barbell Press", p:"incline", r:"6–8", m:["chest","shoulders","triceps"], i:"Bench at 30°. Bar touches upper chest, press straight up. Safeties set."},
+ {n:"Incline Machine Press", p:"incline", r:"8–10", m:["chest","shoulders","triceps"], i:"Seat set so handles line up with upper chest. Smooth press, slow return."},
+ /* overhead press */
+ {n:"Seated DB Shoulder Press", p:"vpress", r:"8–10", m:["shoulders","triceps"], i:"Back supported, DBs at ear height. Press overhead without arching, lower under control."},
+ {n:"Standing Barbell Overhead Press", p:"vpress", r:"6–8", m:["shoulders","triceps"], i:"Squeeze glutes and brace. Bar from collarbone to overhead, head through at the top. No leaning back."},
+ {n:"Half-Kneeling Landmine Press", p:"vpress", r:"8/side", m:["shoulders","chest","triceps"], i:"Down on the same-side knee as the pressing arm. Press the bar up and slightly forward, ribs down."},
+ /* rows */
+ {n:"Seated Cable Row", p:"row", r:"8–10", m:["lats","upperback","biceps"], i:"Tall chest, pull the handle to your belly, squeeze shoulder blades 1s, reach forward under control."},
+ {n:"Chest-Supported DB Row", p:"row", r:"8–10", m:["lats","upperback","biceps"], i:"Chest on an incline bench. Row DBs toward the hips, squeeze, lower slowly. Zero lower-back load."},
+ {n:"Heavy Single-Arm DB Row", p:"row", r:"8–10/side", m:["lats","upperback","biceps"], i:"Hand and knee on a bench. Pull the DB to your hip, elbow close, no twisting."},
+ /* vertical pull */
+ {n:"Lat Pulldown", p:"vpull", r:"8–10", m:["lats","biceps"], i:"Grip just outside shoulders. Pull the bar to the upper chest, elbows down and back, control it up."},
+ {n:"Neutral-Grip Pulldown", p:"vpull", r:"8–10", m:["lats","biceps"], i:"Close neutral handle. Pull to the chest, squeeze the lats, full stretch at the top."},
+ {n:"Single-Arm Cable Pulldown", p:"vpull", r:"10/side", m:["lats","biceps"], i:"Kneel or sit under a high cable. Pull elbow to your ribs, full stretch overhead."},
+ {n:"Pull-Ups (assisted OK)", p:"vpull", r:"5–8", m:["lats","biceps","upperback"], i:"Full hang to chin over bar. Use a band or the assist machine to hit the reps with clean form."},
+ {n:"Chin-Ups (assisted OK)", p:"vpull", r:"5–8", m:["lats","biceps"], i:"Palms facing you, full hang, pull chest toward the bar. Assist as needed."},
+ /* arms */
+ {n:"DB Curl", p:"bi", r:"10–12", m:["biceps"], i:"Elbows pinned at your sides, curl up, squeeze, 2s down. No swinging."},
+ {n:"Cable Curl", p:"bi", r:"10–12", m:["biceps"], i:"Straight bar on a low cable. Elbows still, curl and squeeze, slow return."},
+ {n:"Incline DB Curl", p:"bi", r:"10–12", m:["biceps"], i:"Bench at 45°, arms hanging straight down. Curl without moving the elbows."},
+ {n:"Cable Triceps Pushdown", p:"tri", r:"10–12", m:["triceps"], i:"Rope or bar on a high cable. Elbows glued to your sides, push down to lockout, spread the rope at the bottom."},
+ {n:"Overhead Cable Triceps Extension", p:"tri", r:"10–12", m:["triceps"], i:"Face away from the cable, rope behind your head. Extend overhead, full stretch on the way back."},
+ {n:"DB Skull Crusher", p:"tri", r:"10–12", m:["triceps"], i:"Lying on a bench, DBs over shoulders. Bend only at the elbows to lower beside your head, extend back up."},
+ {n:"Dips (assisted OK)", p:"dip", r:"8–10", m:["chest","triceps","shoulders"], i:"Slight forward lean, lower until shoulders are just below elbows, press up. Use the assist machine as needed."},
+ {n:"Close-Grip Push-Up", p:"dip", r:"10–15", m:["chest","triceps"], i:"Hands under shoulders, elbows brushing ribs. Chest to floor, press up. Elevate hands to make it easier."},
+ {n:"Hammer Curl", p:"hammer", r:"10–12", m:["biceps","grip"], i:"Palms facing each other, elbows still, curl and squeeze, slow down."},
+ {n:"Cable Rope Hammer Curl", p:"hammer", r:"10–12", m:["biceps","grip"], i:"Rope on a low cable, neutral grip. Curl to the shoulders, slow return."},
+];
+/* ---- stations: every superset comes from ONE station (Sep 30) ----
+   bench = DBs + bench + pull-up bar + dip bars + bands + open floor
+   cable = cable tower with seat/foot plate (+ floor for push-ups)
+   smith = Smith machine (+ bench under it, bands, bar for pull-ups)       */
+const STATIONS = {bench:"DB bench + pull-up bar", cable:"Cable tower", smith:"Smith machine"};
+LIFTS.push(
+ {n:"Push-Ups (tempo)", p:"flat", r:"10–15", m:["chest","triceps","shoulders"], i:"Hands just outside shoulders, body one straight line. 2s down, chest to the floor, press up hard. Add a band across the back when these get easy."},
+ {n:"Standing Cable Chest Press", p:"flat", r:"10–12", m:["chest","triceps","shoulders"], i:"Handles at chest height, split stance facing away from the tower. Press forward and together, slow return with a stretch across the chest."},
+ {n:"Smith Bench Press", p:"flat", r:"6–8", m:["chest","triceps","shoulders"], i:"Flat bench under the bar so it touches mid-chest. Shoulder blades pinched, lower under control, press up. Set the safety stops."},
+ {n:"Smith Inverted Row", p:"row", r:"8–12", m:["lats","upperback","biceps"], i:"Bar at hip height, hang underneath with heels on the floor and body straight. Pull chest to the bar, squeeze the shoulder blades, lower slowly. Lower the bar to make it harder."},
+ {n:"Low-to-High Cable Press", p:"incline", r:"10–12", m:["chest","shoulders","triceps"], i:"Handles on the low pulleys, split stance facing away. Press up and forward at about a 30° angle, like an incline bench standing up."},
+ {n:"Feet-Elevated Push-Up", p:"incline", r:"8–12", m:["chest","shoulders","triceps"], i:"Feet on a bench or the tower's seat, hands on the floor. Chest down between the hands, press up. Hits upper chest."},
+ {n:"Smith Incline Press", p:"incline", r:"8–10", m:["chest","shoulders","triceps"], i:"Bench at 30° under the bar so it touches the upper chest. Controlled down, press up. Safeties set."},
+ {n:"Half-Kneeling Single-Arm Cable Press", p:"vpress", r:"8–10/side", m:["shoulders","triceps"], i:"Pulley low, kneel facing away with the working-side knee down. Press up and slightly forward, ribs down, no leaning."},
+ {n:"Seated Smith Overhead Press", p:"vpress", r:"8–10", m:["shoulders","triceps"], i:"Upright bench under the bar, bar starts at chin height. Press overhead, lower to the chin with control."}
+);
+const STN = {
+ "DB Bench Press":["bench"], "Push-Ups (tempo)":["cable","bench"], "Standing Cable Chest Press":["cable"], "Smith Bench Press":["smith"],
+ "Chest-Supported DB Row":["bench"], "Heavy Single-Arm DB Row":["bench"], "Seated Cable Row":["cable"], "Smith Inverted Row":["smith"],
+ "Incline DB Press":["bench"], "Low-to-High Cable Press":["cable"], "Feet-Elevated Push-Up":["cable"], "Smith Incline Press":["smith"],
+ "Seated DB Shoulder Press":["bench"], "Half-Kneeling Single-Arm Cable Press":["cable"], "Seated Smith Overhead Press":["smith"],
+ "Pull-Ups (assisted OK)":["bench","smith"], "Chin-Ups (assisted OK)":["bench","smith"],
+ "Lat Pulldown":["cable"], "Neutral-Grip Pulldown":["cable"], "Single-Arm Cable Pulldown":["cable"],
+ "DB Curl":["bench"], "Incline DB Curl":["bench"], "Cable Curl":["cable"],
+ "DB Skull Crusher":["bench"], "Cable Triceps Pushdown":["cable"], "Overhead Cable Triceps Extension":["cable"],
+ "Dips (assisted OK)":["bench"], "Close-Grip Push-Up":["bench","cable"],
+ "Hammer Curl":["bench"], "Cable Rope Hammer Curl":["cable"]
+};
+LIFTS.forEach(function(e){ e.eq=["gym"]; e.g=e.n; e.st=STN[e.n]||[]; });
+const SWING_EMOM = {n:"KB Swings — EMOM", r:"10 every minute", m:["glutes","hams","lowback"], g:"swing-emom", eq:["kb"], i:"At the top of every minute do 10 hard swings, then rest for what's left of the minute. 12 minutes = 120 swings. Hinge, snap the hips, arms loose. Go heavier once 10 feel easy."};
+const GYM = {
+  gymA:{label:"Mon · Full Body A", sub:"Squat · flat press + row · arms → core → sweat finisher · ~60 min",
+    blocks:[
+      {k:"lift", t:"Legs", slots:["squat"], sets:3, rest:120},
+      {k:"lift", t:"Chest + Back superset", slots:["flat","row"], sets:3, rest:60, stations:["bench","cable","smith"]},
+      {k:"lift", t:"Arms superset", slots:["bi","tri"], sets:2, rest:45, stations:["bench","cable"]},
+      {k:"zone", t:"Core", ps:["core","core","core"]},
+      {k:"zone", t:"Finisher 1 · Cond · Push · Squat", ps:["cond","push","squat"]},
+      {k:"zone", t:"Finisher 2 · Cond · Lunge · Carry", ps:["cond","lunge","carry"]},
+    ]},
+  gymB:{label:"Wed · Full Body B · Swing Day", sub:"Split squat · incline press + pulldown · leg accessory → core → 120 swings · ~60 min",
+    blocks:[
+      {k:"lift", t:"Legs", slots:["single"], sets:3, rest:90},
+      {k:"lift", t:"Chest + Back superset", slots:["incline","vpull"], sets:3, rest:60, stations:["bench","cable","smith"]},
+      {k:"lift", t:"Leg Accessory", slots:["legacc"], sets:2, rest:60},
+      {k:"zone", t:"Core", ps:["core","core","core"]},
+      {k:"emom", t:"Swing Finisher · 12 min EMOM", mins:12},
+    ]},
+  gymC:{label:"Fri · Full Body C", sub:"RDL · overhead press + pull-ups/pulldown · dips + curls → core → sweat finisher · ~60 min",
+    blocks:[
+      {k:"lift", t:"Legs · Hinge", slots:["hinge"], sets:3, rest:120},
+      {k:"lift", t:"Press + Pull superset", slots:["vpress","vpull"], sets:3, rest:60, stations:["bench","cable","smith"]},
+      {k:"lift", t:"Chest + Arms superset", slots:["dip","hammer"], sets:2, rest:45, stations:["bench","cable"]},
+      {k:"zone", t:"Core", ps:["core","core","core"]},
+      {k:"zone", t:"Finisher 1 · Cond · Push · Lunge", ps:["cond","push","lunge"]},
+      {k:"zone", t:"Finisher 2 · Cond · Squat · Carry", ps:["cond","squat","carry"]},
+    ]},
+};
+const PROD = {
+  prodA:{prod:true, label:"Prod A \u00b7 Strength + Swings", sub:"Squat \u00b7 flat press + row \u00b7 core + carry \u2192 100 swings \u00b7 ~45 min",
+    blocks:[
+      {k:"lift", t:"Legs", slots:["squat"], sets:2, rest:90},
+      {k:"lift", t:"Chest + Back superset", slots:["flat","row"], sets:2, rest:60, stations:["bench","cable","smith"]},
+      {k:"zone", t:"Core + Carry", ps:["core","carry","core"]},
+      {k:"emom", t:"Swing Finisher \u00b7 10 min EMOM", mins:10},
+    ]},
+  prodB:{prod:true, label:"Prod B \u00b7 Strength + Bike", sub:"Hinge \u00b7 overhead press + pull \u00b7 core \u2192 bike sprint pyramid \u00b7 ~45 min",
+    blocks:[
+      {k:"lift", t:"Legs \u00b7 Hinge", slots:["hinge"], sets:2, rest:90},
+      {k:"lift", t:"Press + Pull superset", slots:["vpress","vpull"], sets:2, rest:60, stations:["bench","cable","smith"]},
+      {k:"zone", t:"Core", ps:["core","core","core"]},
+      {k:"bike", t:"Bike Finisher \u00b7 Sprint Pyramid", mins:12, proto:"Sprint Pyramid"},
+    ]},
+  prodQ:{prod:true, label:"Quick 15 \u00b7 Swings + Circuit", sub:"For weeks that blow up \u2014 100 swings + one 5:00 circuit. Turn warmup off if short on time.",
+    blocks:[
+      {k:"emom", t:"Swings \u00b7 10 min EMOM", mins:10},
+      {k:"zone", t:"Circuit \u00b7 Push \u00b7 Pull \u00b7 Core", ps:["push","pull","core"]},
+    ]},
+};
+Object.assign(GYM, PROD);
+const SHOOT = [
+  {n:"Neck Rolls", r:"1:00", len:60, i:"Slow circles each way, then ear-to-shoulder holds; keep the shoulders heavy."},
+  {n:"Cat-Cow", r:"1:00", len:60, i:"On all fours, round and arch the whole spine slowly, breathing with each move."},
+  {n:"Thread the Needle", r:"1:00 \u00b7 30s/side", len:60, i:"From all fours slide one arm under the chest and rest your shoulder down; switch at 30 seconds."},
+  {n:"World's Greatest Stretch", r:"2:00 \u00b7 1:00/side", len:120, i:"Deep lunge, elbow to instep, then rotate and reach that arm up; switch at 1:00."},
+  {n:"Couch Stretch", r:"2:00 \u00b7 1:00/side", len:120, i:"Back shin up a wall or couch, squeeze the glute and tuck the pelvis; switch at 1:00."},
+  {n:"90/90 Hip Switches", r:"1:00", len:60, i:"Sit with both knees at 90 degrees and rotate the legs side to side, staying tall."},
+  {n:"Down Dog + Calf Pedal", r:"1:00", len:60, i:"Hips high in down dog, then bend one knee at a time to pedal out the calves."},
+  {n:"Standing Reach + Slow Breathing", r:"1:00", len:60, i:"Reach tall, breathe 4 seconds in and 6 out, then go get daylight."},
+];
+function gymSets(b){ const c=((week-1)%6)+1; return c===6 ? Math.max(1,b.sets-1) : b.sets; }  // deload week drops a set
+function liftPick(slot, avoidNames, st){
+  const rxs = activeAvoids();
+  const inSt = function(e){ return !st || e.st.indexOf(st)>=0; };
+  let pool = LIFTS.filter(function(e){ return e.p===slot && inSt(e) && !rxs.some(function(rx){return rx.test(e.n);}); });
+  if(!pool.length) pool = LIFTS.filter(function(e){ return e.p===slot && inSt(e); });
+  const fresh = pool.filter(function(e){ return avoidNames.indexOf(e.n)<0; });
+  const src = fresh.length ? fresh : pool;
+  return src[Math.floor(Math.random()*src.length)];
+}
+function genGymBlock(b, used, usedG, prev){
+  if(b.k==="lift" && b.stations){
+    let st;
+    if(prev && prev.st){ st = b.stations[(b.stations.indexOf(prev.st)+1) % b.stations.length]; }   // swap = next station
+    else { st = b.stations[Math.floor(Math.random()*b.stations.length)]; }
+    return liftBlock(b, st, b.slots.map(function(sl){ return liftPick(sl, [], st); }));
+  }
+  if(b.k==="lift"){
+    const prevNames = prev ? prev.exs.map(function(e){return e.n;}) : [];
+    return {t:b.t, kind:"lift", sets:b.sets, rest:b.rest, exs:b.slots.map(function(sl){ return liftPick(sl, prevNames); })};
+  }
+  if(b.k==="emom") return {t:b.t, kind:"emom", mins:b.mins, exs:[SWING_EMOM]};
+  if(b.k==="bike"){
+    const bp = BIKE_PROTOCOLS.filter(function(x){ return x.n===b.proto; })[0];
+    return {t:b.t, kind:"bike", mins:b.mins, proto:b.proto, exs:[{n:"Bike \u00b7 "+b.proto, r:b.mins+" min", m:["quads","calves","hipflex"], g:"bike-fin", eq:["gym"], i:bp?bp.i:""}]};
+  }
+  const z = genZone({t:b.t, ps:b.ps}, used, usedG);
+  z.kind="zone"; return z;
+}
+function liftBlock(b, st, exs){
+  return {t:b.t+" \u00b7 @ "+STATIONS[st], kind:"lift", sets:b.sets, rest:b.rest, st:st, exs:exs};
+}
+function generateGym(){
+  const used=new Set(), usedG=new Set();
+  workout = GYM[mode].blocks.map(function(b){ return genGymBlock(b, used, usedG); });
+}
+function saveGym(){ store.set("gblock_"+mode, workout.map(function(z){return z.exs.map(function(e){return e.n;});})); }
+function rehydrateGym(saved){
+  const tpl = GYM[mode].blocks;
+  if(!saved || saved.length!==tpl.length) return null;
+  const byName={}; BANK.concat(LIFTS).forEach(function(e){ byName[e.n]=e; }); byName[SWING_EMOM.n]=SWING_EMOM;
+  const out=[];
+  for(var i=0;i<tpl.length;i++){
+    const b=tpl[i], exs=[];
+    if(b.k==="bike"){ out.push(genGymBlock(b)); continue; }
+    for(var j=0;j<saved[i].length;j++){ const e=byName[saved[i][j]]; if(!e || NO_GO.test(e.n)) return null; exs.push(e); }
+    if(b.k==="lift"){
+      if(exs.length!==b.slots.length) return null;
+      if(b.stations){   // saved pair must still share one station, else deal a fresh one
+        const st = b.stations.filter(function(k){ return exs.every(function(e){ return (e.st||[]).indexOf(k)>=0; }); })[0];
+        if(!st) return null;
+        out.push(liftBlock(b, st, exs));
+      } else out.push({t:b.t, kind:"lift", sets:b.sets, rest:b.rest, exs:exs});
+    }
+    else if(b.k==="emom"){ out.push({t:b.t, kind:"emom", mins:b.mins, exs:[SWING_EMOM]}); }
+    else { out.push({t:b.t, kind:"zone", exs:exs}); }
+  }
+  return out;
+}
+function buildGymPlan(){
+  plan=[];
+  if(warmOn){ WARMUP.forEach(function(w,i){ plan.push({k:"warm",len:w.len,w:i}); }); }
+  plan.push({k:"prep",len:PREP,z:0});
+  workout.forEach(function(z,i){
+    if(z.kind==="lift"){
+      const n=gymSets(z);
+      plan.push({k:"set", len:0, z:i, ramp:true, e:z.exs[0], s:0, of:n});
+      for(var s=1;s<=n;s++){
+        z.exs.forEach(function(e,j){
+          plan.push({k:"set", len:0, z:i, e:e, s:s, of:n, tag:(z.exs.length>1?String.fromCharCode(65+j%26)+(j+1):"")});
+          const last = (s===n && j===z.exs.length-1);
+          if(!last){ const ne = z.exs[(j+1)%z.exs.length]; plan.push({k:"srest", len:z.rest, z:i, ne:ne, ns:(j+1<z.exs.length?s:s+1), of:n}); }
+        });
+      }
+    } else if(z.kind==="emom"){
+      for(var m=1;m<=z.mins;m++) plan.push({k:"emom", len:60, z:i, m:m, of:z.mins});
+    } else if(z.kind==="bike"){
+      const bproto = BIKE_PROTOCOLS.filter(function(x){ return x.n===z.proto; })[0];
+      let bt = z.mins*60, bpi = 0;
+      while(bt>0){
+        const step = bproto.pattern[bpi % bproto.pattern.length];
+        const blen = Math.min(step[0], bt);
+        plan.push({k:(step[1]==="hard"?"bwork":"brest"), len:blen, lbl:step[2], proto:bproto, z:i});
+        bt -= blen; bpi++;
+      }
+    } else {
+      plan.push({k:"work", len:WORK, z:i});
+    }
+    if(i<workout.length-1) plan.push({k:"rest", len:60, z:i+1});
+  });
+  if(coolOn){ cooldown = pickCooldown(); if(cooldown.length){ plan.push({k:"breathe",len:60}); } cooldown.forEach(function(s,i){ plan.push({k:"cool",len:(s.len||COOL),c:i}); }); }
+}
 
 const EQUIP = [
   {k:"kb", label:"Kettlebells", on:true},
@@ -684,7 +926,7 @@ const WARMUP = [
    {n:"Easy Jog in Place", r:"0:30", i:"Light bounce, relaxed shoulders, easy breathing."},
    {n:"High Knees", r:"0:30", i:"Drive knees toward hip height; quick, light feet."},
    {n:"Butt Kicks", r:"0:30", i:"Heels flick up to the glutes; stay tall."},
-   {n:"Lateral Shuffle", r:"0:30", i:"Low athletic stance; shuffle a few steps each way."}]},
+   {n:"Jumping Jacks", r:"0:30", i:"Light and springy, arms all the way overhead."}]},
  {t:"Sun Salutations", len:120, exs:[
    {n:"Sun Salutation Flow", r:"3–4 rounds", i:"Reach up, fold, half-lift, plank, lower, up-dog, down-dog, step forward, rise. Smooth breath-paced rounds."},
    {n:"Add: Low Lunge Reach", r:"each round", i:"In the lunge, sweep arms overhead — long hip flexor, proud chest."}]},
@@ -695,7 +937,7 @@ const WARMUP = [
  {t:"Upper Opening", len:90, exs:[
    {n:"Band Pull-Aparts", r:"15", i:"Squeeze the shoulder blades; band touches the chest."},
    {n:"Arm Circles + Scap Push-Ups", r:"10 each", i:"Circles grow bigger; then in plank, pinch and spread the blades without bending elbows."},
-   {n:"Bear Crawl Length", r:"1 trip", i:"One smooth crawl to switch the whole system on."}]},
+   {n:"Bear Plank Shoulder Taps", r:"10 each", i:"Knees hovering an inch off the floor, tap opposite shoulder without rocking the hips."}]},
 ];
 let lightState = store.get("light",{});
 const AVOID = {
@@ -735,9 +977,9 @@ function pickWeighted(pool, used){
 }
 function activeAvoids(){ return Object.keys(AVOID).filter(k=>lightState[k]).map(k=>AVOID[k].rx); }
 function poolFor(ps, ignoreAvoids){
-  const on = Object.keys(equipState).filter(k=>equipState[k]);
+  const on = GYM[mode] ? GYM_EQ : Object.keys(equipState).filter(k=>equipState[k]);
   const rxs = ignoreAvoids ? [] : activeAvoids();
-  return BANK.filter(e => ps.includes(e.p) && e.eq.some(q=>on.includes(q)) && !rxs.some(rx=>rx.test(e.n)));
+  return BANK.filter(e => ps.includes(e.p) && e.eq.some(q=>on.includes(q)) && !rxs.some(rx=>rx.test(e.n)) && !NO_GO.test(e.n));
 }
 function genZone(z, used, usedG){
   if(z.solo){
@@ -820,11 +1062,24 @@ document.addEventListener("visibilitychange",function(){ if(document.visibilityS
 
 /* setup screen */
 function renderSetup(){
-  $("modes").innerHTML = Object.entries(MODES).map(function(pair){
+  const prodOn = store.get("prod", false) === true;
+  const prodHead = '<button class="chip '+(prodOn?'sel':'')+'" id="prodToggle" style="width:100%;margin-bottom:8px">PRODUCTION MODE \u00b7 '+(prodOn?'ON':'OFF')+'</button>'
+    + (prodOn ? '<div class="note" style="margin-bottom:8px">Prep: 2 sessions a week when you can \u2014 alternate A and B. Shoot week: wake-up routine only.</div>' : '');
+  if(prodOn){
+    $("modes").innerHTML = prodHead + Object.entries(PROD).map(function(pair){
+      const k=pair[0], m=pair[1];
+      return '<button class="mode '+(k===mode?'sel':'')+'" data-m="'+k+'">'+m.label+'<small>'+m.sub+'</small></button>';
+    }).join("")
+    + '<button class="mode '+(mode==='shoot'?'sel':'')+'" data-m="shoot">Shoot Week \u00b7 Wake-Up Routine<small>Nov 5\u201310 night shoots \u2014 10 min on waking, then daylight and a walk. Sleep beats training this week.</small></button>';
+  } else
+  $("modes").innerHTML = prodHead + Object.entries(GYM).filter(function(pair){ return !pair[1].prod; }).map(function(pair){
+    const k=pair[0], m=pair[1];
+    return '<button class="mode '+(k===mode?'sel':'')+'" data-m="'+k+'">'+m.label+'<small>'+m.sub+'</small></button>';
+  }).join("") + Object.entries(MODES).map(function(pair){
     const k=pair[0], m=pair[1];
     return '<button class="mode '+(k===mode?'sel':'')+'" data-m="'+k+'">'+m.label+'<small>'+m.sub+'</small></button>';
   }).join("")
-  + '<button class="mode '+(mode==='recovery'?'sel':'')+'" data-m="recovery">Recovery Day<small>Sunday flavor \u2014 bike, mobilize, floss, roll. Cull the menu day-of.</small></button>'
+  + '<button class="mode '+(mode==='recovery'?'sel':'')+'" data-m="recovery">Tue / Sun \u00b7 Recovery Day<small>Easy 20:00 bike to switch on, then mobilize, floss, roll. Cull the menu day-of.</small></button>'
   + '<button class="mode '+(mode==='bike'?'sel':'')+'" data-m="bike">Bike Sprints<small>Steady-state bike interval session \u2014 pick length and protocol.</small></button>'
   + '<button class="mode '+(mode==='park'?'sel':'')+'" data-m="park">Park Circuit<small>Bars, dip station, grass, and the loop \u2014 4 rounds \u00d7 5:00.</small></button>'
   + '<button class="mode '+(mode==='core'?'sel':'')+'" data-m="core">Core Circuit<small>One pass, 5 moves \u2014 deep, lower, upper, obliques, bridge.</small></button>';
@@ -850,12 +1105,14 @@ function renderSetup(){
   $("soundBtn").textContent = soundOn ? "\uD83D\uDD0A" : "\uD83D\uDD07";
 }
 $("modes").addEventListener("click",function(e){
+  if(e.target.closest("#prodToggle")){ store.set("prod", !(store.get("prod", false)===true)); renderSetup(); return; }
   const b=e.target.closest(".mode"); if(!b) return;
   mode=b.dataset.m; store.set("mode",mode); renderSetup();
-  if(MODES[mode] || mode==='park'){
-    $("cfgTitle").textContent = MODES[mode] ? MODES[mode].label.toUpperCase() : 'PARK CIRCUIT';
+  if(mode==='shoot'){ startShoot(); return; }
+  if(MODES[mode] || mode==='park' || GYM[mode]){
+    $("cfgTitle").textContent = GYM[mode] ? GYM[mode].label.toUpperCase() : (MODES[mode] ? MODES[mode].label.toUpperCase() : 'PARK CIRCUIT');
     ["weekCard","machCard","eqCard","lightCard"].forEach(function(id){
-      $(id).style.display = (mode==='park') ? 'none' : '';
+      $(id).style.display = (mode==='park' || (GYM[mode] && (id==='machCard'||id==='eqCard'))) ? 'none' : '';
     });
     show("config"); return;
   }
@@ -871,7 +1128,7 @@ $("logBack").onclick=function(){ show("setup"); };
 function renderLogView(){
   if(!history.length){ $("logList").innerHTML='<span style="color:var(--dim)">No sessions logged yet. Finish a workout and hit Save.</span>'; return; }
   $("logList").innerHTML = history.slice().reverse().map(function(h){
-    const ml = MODES[h.mode] ? MODES[h.mode].label : (h.mode==='recovery'?'Recovery Day':(h.mode==='bike'?'Bike Sprints':(h.mode==='park'?'Park Circuit':(h.mode==='core'?'Core Circuit':h.mode))));
+    const ml = GYM[h.mode] ? GYM[h.mode].label : MODES[h.mode] ? MODES[h.mode].label : (h.mode==='recovery'?'Recovery Day':(h.mode==='bike'?'Bike Sprints':(h.mode==='park'?'Park Circuit':(h.mode==='core'?'Core Circuit':(h.mode==='shoot'?'Shoot Week Wake-Up':h.mode)))));
     const ls = Object.keys(h.loads||{}).filter(function(f){return h.loads[f]>0;}).map(function(f){return FAM[f].label+' '+h.loads[f];}).join(', ');
     return '<div style="border-bottom:1px solid #241c1e;padding:6px 0"><b>'+h.d+'</b> \u00b7 Wk'+h.week+' \u00b7 '+ml+' \u00b7 RPE '+(h.rpe||'\u2014')+(ls?'<br><span style="color:var(--dim)">'+ls+'</span>':'')+'</div>';
   }).join("");
@@ -900,14 +1157,17 @@ $("soundBtn").onclick=function(){ soundOn=!soundOn; store.set("sound",soundOn); 
 
 /* preview screen */
 function renderPreview(){
-  $("pvTitle").textContent = MODES[mode] ? MODES[mode].label : (mode==='park' ? 'Park Circuit' : mode);
+  $("pvTitle").textContent = GYM[mode] ? GYM[mode].label : (MODES[mode] ? MODES[mode].label : (mode==='park' ? 'Park Circuit' : mode));
   const p=phase(week);
   $("pvSub").textContent = p.name+" \u2014 "+p.tip;
   $("pvZones").innerHTML = workout.map(function(z,i){
     return '<div class="zone-card">'
       +'<div class="zone-head"><div class="zone-title"><span>Z'+(i+1)+'</span>'+z.t+'</div>'
-      +'<button class="reroll" data-z="'+i+'">\u21bb swap</button></div>'
-      +z.exs.map(function(e){return '<div class="ex"><div>'+e.n+'</div><div class="reps">'+prescribe(e.r)+lastLoadHint(e)+'</div></div>';}).join("")
+      +'<button class="reroll" data-z="'+i+'">\u21bb '+(z.st ? 'station' : 'swap')+'</button></div>'
+      +z.exs.map(function(e,j){
+        var rx = z.kind==="lift" ? gymSets(z)+' \u00d7 '+prescribe(e.r) : (z.kind==="bike" ? z.mins+' min' : z.kind==="emom" ? z.mins+' min \u00b7 '+e.r : prescribe(e.r)+lastLoadHint(e));
+        var nm = (z.kind==="lift" && z.exs.length>1) ? String.fromCharCode(65)+(j+1)+' \u00b7 '+e.n : e.n;
+        return '<div class="ex"><div>'+nm+'</div><div class="reps">'+rx+'</div></div>';}).join("")
       +'</div>';
   }).join("");
 }
@@ -918,6 +1178,7 @@ $("pvZones").addEventListener("click",function(e){
   const used=new Set(rest.flatMap(function(z){return z.exs.map(function(x){return x.n});}));
   const usedG=new Set(rest.flatMap(function(z){return z.exs.map(function(x){return (x.g||x.n)});}));
   if(mode==='park'){ workout[i]=parkZone(PARK_ZONES[i],used,usedG); }
+  else if(GYM[mode]){ workout[i]=genGymBlock(GYM[mode].blocks[i],used,usedG,workout[i]); saveGym(); }
   else { workout[i]=genZone(zonesFor()[i],used,usedG); saveBlock(); }
   renderPreview();
 });
@@ -925,22 +1186,24 @@ function show(id){ document.querySelectorAll(".screen").forEach(function(s){s.cl
 
 $("genBtn").onclick=function(){
   if(mode==='park'){ workout = parkGen(); renderPreview(); show('preview'); return; }
+  if(GYM[mode]){ workout = rehydrateGym(store.get("gblock_"+mode, null)); if(!workout){ generateGym(); saveGym(); } renderPreview(); show('preview'); return; }
   workout = rehydrate(store.get("block_"+mode, null));
   if(!workout){ generate(); saveBlock(); }
   renderPreview(); show("preview");
 };
 $("regenBtn").onclick=function(){
   if(mode==='park'){ workout=parkGen(); renderPreview(); return; }
+  if(GYM[mode]){ generateGym(); saveGym(); renderPreview(); return; }
   generate(); saveBlock(); renderPreview();
 };
-$("backBtn").onclick=function(){ show(MODES[mode] ? "config" : "setup"); };
+$("backBtn").onclick=function(){ show((MODES[mode]||GYM[mode]) ? "config" : "setup"); };
 
 /* workout engine: prep(10) -> [work(300) rest(60)] x6, no rest after Z6 */
 const WORK=300, REST=60, PREP=10, COOL=45;
 let sessionType='zones';
 const REC = [
  {t:"Steady State", items:[
-  {n:"Steady State Bike", r:"30:00", len:1800, i:"Easy, conversational pace on the stationary bike \u2014 around 80\u201390 rpm, effort you could hold while breathing through your nose. This is flush-the-system riding, not training: it raises tissue temperature and blood flow so everything after it works better. Zone out, spin smooth."}]},
+  {n:"Steady State Bike", r:"20:00", len:1200, i:"Easy, conversational pace on the stationary bike \u2014 around 80\u201390 rpm, effort you could hold while breathing through your nose. This is flush-the-system riding, not training: it raises tissue temperature and blood flow so everything after it works better. Zone out, spin smooth."}]},
  {t:"Dynamic Stretch", items:[
   {n:"Ankle Rolls", r:"5x each direction", len:0, i:"Standing on one leg or seated, lift a foot and trace big slow circles from the ankle joint \u2014 five one way, five the other, both feet. Move through the full available range, especially the corners that feel sticky."},
   {n:"Runner's Circles", r:"10x each direction", len:0, i:"Set up in a runner's lunge \u2014 back leg long, front foot planted, hands framing the front foot or on the knee. Keeping everything else quiet, move the hips in slow, deliberate circles: forward, out, back, and around. Not a bounce, not a static hold \u2014 a continuous orbit that works the hip through every corner of the lunge. Ten circles each direction, then switch legs."},
@@ -1072,7 +1335,7 @@ function pickCore(){
   corePicks=[];
   CORE_CATS.forEach(function(cat){
     let pool = BANK.filter(function(e){
-      return (e.p==='core'||e.p==='hinge') && cat.rx.test(e.n) && !used.has(e.n)
+      return (e.p==='core'||e.p==='hinge') && cat.rx.test(e.n) && !used.has(e.n) && !NO_GO.test(e.n)
         && e.eq.some(function(q){return on.indexOf(q)>=0;})
         && !rxs.some(function(rx){return rx.test(e.n);});
     });
@@ -1161,6 +1424,16 @@ function buildPlan(){
 function fmt(s){ const m=Math.floor(s/60), ss=Math.floor(s%60); return m+":"+(ss<10?"0":"")+ss; }
 
 function renderProg(){
+  if(sessionType==='gym'){
+    const c=plan[idx], cz=(c && c.z!==undefined) ? c.z : -1;
+    $("progBar").innerHTML = workout.map(function(_,i){
+      let cls="seg";
+      if(i===cz) cls+= (c.k==="rest") ? " cur resting" : " cur";
+      else if(i<cz || (cz<0 && idx>0 && (c.k==="breathe"||c.k==="cool"))) cls+=" done";
+      return '<div class="'+cls+'"></div>';
+    }).join("");
+    return;
+  }
   if(sessionType!=='zones'){ $("progBar").innerHTML=''; return; }
   const cur=plan[idx];
   $("progBar").innerHTML = workout.map(function(_,i){
@@ -1203,6 +1476,29 @@ function renderPhase(){
     ex.innerHTML = '<div class="ex-big"><div class="exrow"><div>'+p.n+'</div><div class="reps">'+p.d+'</div></div><div class="cue">'+p.i+'</div></div>';
     const nx=plan[idx+1];
     nu.innerHTML = nx ? 'Next: <b>'+(nx.lbl||'Zone')+' '+fmt(nx.len)+'</b>' : 'Final interval \u2014 empty it.';
+  } else if(cur.k==="set"){
+    const z=workout[cur.z], e=cur.e;
+    st.textContent = cur.ramp ? "Ramp Up" : "Set "+cur.s+" of "+cur.of; st.className = cur.ramp ? "warm" : "working";
+    zn.innerHTML = z.t + (cur.tag ? " \u2014 "+cur.tag : "");
+    if(cur.ramp){
+      ex.innerHTML='<div class="ex-big"><div class="exrow"><div>'+z.exs.map(function(x){return x.n;}).join(" + ")+'</div><div class="reps">1\u20132 light sets</div></div><div class="cue">Work up to your working weight: a set of ~8 at about half, then ~4 at 75%. Skip if you\u2019re already warm on this pattern.</div></div>';
+    } else {
+      ex.innerHTML='<div class="ex-big"><div class="exrow"><div>'+e.n+'</div><div class="reps">'+prescribe(e.r)+'</div></div><div class="cue">'+(e.i||'')+'</div></div>';
+    }
+    const nx=plan[idx+1];
+    nu.innerHTML = 'Tap <b>Skip</b> when the set is done' + (nx && nx.k==="srest" ? ' \u00b7 then rest '+fmt(nx.len) : '');
+  } else if(cur.k==="srest"){
+    const z=workout[cur.z];
+    st.textContent="Rest"; st.className="resting";
+    zn.innerHTML='<span>Breathe. Next:</span> '+cur.ne.n+' \u2014 set '+cur.ns+' of '+cur.of;
+    ex.innerHTML='<div class="ex-big"><div class="exrow"><div>'+cur.ne.n+'</div><div class="reps">'+prescribe(cur.ne.r)+'</div></div><div class="cue">'+(cur.ne.i||'')+'</div></div>';
+    nu.innerHTML=z.t;
+  } else if(cur.k==="emom"){
+    const e=workout[cur.z].exs[0];
+    st.textContent="Minute "+cur.m+" of "+cur.of; st.className="working";
+    zn.innerHTML=workout[cur.z].t+" \u2014 "+(cur.m*10)+" swings by the end of this minute";
+    ex.innerHTML='<div class="ex-big"><div class="exrow"><div>10 KB Swings</div><div class="reps">then rest</div></div><div class="cue">'+e.i+'</div></div>';
+    nu.innerHTML = cur.m<cur.of ? 'Next minute starts on the beep' : 'Last 10 \u2014 finish strong.';
   } else if(cur.k==="cool"){
     const s=cooldown[cur.c];
     st.textContent="Cooldown"; st.className="resting";
@@ -1242,6 +1538,8 @@ function announce(){
   else if(cur.k==="bwork"){ beep(660,.3); }
   else if(cur.k==="bwarm"||cur.k==="brest"){ beep(440,.25); }
   else if(cur.k==="cool"){ beep(440,.25); }
+  else if(cur.k==="set"||cur.k==="emom"){ beep(660,.3); }
+  else if(cur.k==="srest"){ beep(440,.3); }
   else if(cur.k==="warm"){ beep(550,.25); }
   else if(cur.k==="prep"){ beep(550,.2); }
   else if(cur.k==="work"){ beep(660,.3); }
@@ -1328,6 +1626,8 @@ function finish(){
   const p=phase(week);
   if(sessionType==='core'){ $("doneCopy").innerHTML='<b>Core Circuit</b><br>Five moves, one pass, midline paid in full.'; }
   else if(sessionType==='rec'){ $("doneCopy").innerHTML='<b>Recovery Day</b><br>Tissue serviced. The gains happen on days like this.'; }
+  else if(sessionType==='gym'){ $("doneCopy").innerHTML='<b>'+GYM[mode].label+'</b> \u00b7 '+p.name+'<br>Heavy work banked, sweat paid. Same lifts next week \u2014 add a rep or a little weight.'; }
+  else if(sessionType==='shoot'){ $("doneCopy").innerHTML='<b>Shoot Week Wake-Up</b><br>Body online. Get some daylight, eat, go make the movie.'; }
   else if(sessionType==='bike'){ $("doneCopy").innerHTML='<b>Bike Sprints \u00b7 '+BIKE_PROTOCOLS[bikeProto].n+' \u00b7 '+bikeDur+' min</b><br>Legs emptied. Log the effort.'; }
   else { const ml = MODES[mode] ? MODES[mode].label : 'Park Circuit'; $("doneCopy").innerHTML='<b>'+ml+'</b> \u00b7 '+p.name+'<br>Sweat achieved. Log it while you towel off.'; }
   buildLogUI();
@@ -1350,6 +1650,13 @@ $("recList") && $("recList").addEventListener("click",function(e){
   recState[+b.dataset.s][+b.dataset.i] = !recState[+b.dataset.s][+b.dataset.i];
   renderRecMenu();
 });
+function startShoot(){
+  plan=[]; sessionType='shoot';
+  SHOOT.forEach(function(x){ plan.push({k:"rec", len:x.len, sec:"Shoot Week Wake-Up", it:{n:x.n, r:x.r, i:x.i}}); });
+  idx=0; running=true; paused=false; cooldown=[];
+  ac(); wake(); show("workout");
+  startPhase(); clearInterval(tick); tick=setInterval(loop,200);
+}
 $("recBack").onclick=function(){ show("setup"); };
 $("recStart").onclick=function(){
   plan=[]; sessionType='rec';
@@ -1396,8 +1703,9 @@ $("bikeStart").onclick=function(){
 };
 
 $("startBtn").onclick=function(){
-  sessionType='zones';
-  buildPlan(); idx=0; running=true; paused=false;
+  if(GYM[mode]){ sessionType='gym'; buildGymPlan(); }
+  else { sessionType='zones'; buildPlan(); }
+  idx=0; running=true; paused=false;
   ac();
   wake();
   show("workout"); startPhase();
@@ -1409,7 +1717,7 @@ $("pauseBtn").onclick=function(){
   if(!paused){ endAt=Date.now()+remain*1000; }
   $("pauseBtn").textContent=paused?"Resume":"Pause";
   if(paused){ $("status").textContent="Paused"; }
-  else { const kk=plan[idx].k; $("status").textContent = kk==="rest"?"Rest":(kk==="prep"?"Get Ready":(kk==="warm"?"Warmup":(kk==="cool"?"Cooldown":"Work"))); }
+  else { const kk=plan[idx].k; $("status").textContent = (kk==="rest"||kk==="srest")?"Rest":(kk==="emom"?"Minute "+plan[idx].m+" of "+plan[idx].of:(kk==="prep"?"Get Ready":(kk==="warm"?"Warmup":(kk==="cool"?"Cooldown":"Work")))); }
 };
 $("skipBtn").onclick=function(){ if(running) next(); };
 $("prevBtn").onclick=function(){ if(running && idx>0){ idx--; startPhase(); } };
@@ -1443,7 +1751,7 @@ $("exportBtn").onclick=function(){
   history.slice().reverse().forEach(function(h){
     var ls=Object.keys(h.loads).filter(function(f){return h.loads[f]>0;})
       .map(function(f){return FAM[f].label+" "+h.loads[f];}).join(", ");
-    const mlabel = MODES[h.mode] ? MODES[h.mode].label : (h.mode==='recovery'?'Recovery Day':(h.mode==='bike'?'Bike Sprints':(h.mode==='park'?'Park Circuit':(h.mode==='core'?'Core Circuit':h.mode))));
+    const mlabel = GYM[h.mode] ? GYM[h.mode].label : MODES[h.mode] ? MODES[h.mode].label : (h.mode==='recovery'?'Recovery Day':(h.mode==='bike'?'Bike Sprints':(h.mode==='park'?'Park Circuit':(h.mode==='core'?'Core Circuit':(h.mode==='shoot'?'Shoot Week Wake-Up':h.mode)))));
     lines.push(h.d+" \u00b7 Week "+h.week+" \u00b7 "+mlabel+" \u00b7 RPE "+(h.rpe||"\u2014")+(ls?" \u00b7 "+ls:""));
   });
   if(!history.length) lines.push("No sessions logged yet.");
